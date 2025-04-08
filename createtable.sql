@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS stars(
 CREATE TABLE IF NOT EXISTS stars_in_movies(
     starId varchar(10) NOT NULL
     movieId varchar(10) NOT NULL
-    FOREIGN KEY (starId) REFERENCES stars(id)
+    FOREIGN KEY (starId) REFERENCES stars(id),
     FOREIGN KEY (movieId) REFERENCES movies(id)
 );
 
@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS creditcards(
     id varchar(20) PRIMARY KEY,
     firstName varchar(50) NOT NULL,
     lastName varchar(50) NOT NULL,
-    expiratione date NOT NULL
+    expiration date NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS customers(
