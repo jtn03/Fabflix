@@ -16,8 +16,8 @@ CREATE TABLE IF NOT EXISTS stars(
 );
 
 CREATE TABLE IF NOT EXISTS stars_in_movies(
-    starId varchar(10) NOT NULL
-    movieId varchar(10) NOT NULL
+    starId varchar(10) NOT NULL,
+    movieId varchar(10) NOT NULL,
     FOREIGN KEY (starId) REFERENCES stars(id),
     FOREIGN KEY (movieId) REFERENCES movies(id)
 );
