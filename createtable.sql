@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS customers(
 CREATE TABLE IF NOT EXISTS sales(
     id int PRIMARY KEY AUTO_INCREMENT,
     customerId int NOT NULL,
-    movieId varchar(10), NOT NULL,
+    movieId varchar(10) NOT NULL,
     saleDate date NOT NULL,
     FOREIGN KEY (customerId) REFERENCES customers(id),
     FOREIGN KEY (movieId) REFERENCES movies(id)
