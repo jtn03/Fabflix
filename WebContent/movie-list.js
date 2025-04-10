@@ -28,22 +28,21 @@ function handleMovieListResult(resultData) {
         rowHTML += "<tr>";
         rowHTML +=
             "<th>" +
-            // Add a link to single-star.html with id passed with GET url parameter
+            // Add a link to single-movie.html with id passed with GET url parameter
             '<a href="single-movie.html?id=' + resultData[i]['movie_id'] + '">'
             + resultData[i]["movie_title"] +     // display movie_title for the link text
             '</a>' +
             "</th>";
         rowHTML += "<th>" + resultData[i]["movie_year"] + "</th>";
         rowHTML += "<th>" + resultData[i]["movie_director"] + "</th>";
-        rowHTML += "<th>" + resultData[i]["first3_genres"] + "</th>";
+        rowHTML += "<th>" + resultData[i]["first3_genres"].join(", ") + "</th>";
 
-        let starList = resultData[i]["first3_stars"].split(",").map(star => star.trim());
+        let starList = resultData[i]["first3_stars"];
         rowHTML +=
             "<th>" +
             starList.map((star) => {
-            let [star_id, star_name] = star.split(":");
-            return '<a href="single-star.html?id=' + star_id + '">'
-                + star_name + '</a>';
+            return '<a href="single-star.html?id=' + star["star_id"] + '">'
+                + star["star_name"] + '</a>';
             }).join(", ");
         rowHTML += "</th>";
 
