@@ -62,8 +62,9 @@ public class SingleMovieServlet extends HttpServlet {
                     "JOIN genres_in_movies AS gim ON m.id = gim.movieID" +
                     "JOIN genres AS g ON gim.genreID = g.genreID" +
                     "JOIN stars_in_movies AS sim ON m.id = sim.movieID" +
-                    "JOIN stars AS s ON sim.starId = s.id"
-            "GROUP BY m.id;"
+                    "JOIN stars AS s ON sim.starId = s.id" +
+                    "GROUP BY m.id;" +
+                    "WHERE m.id = ?";
 
             // Declare our statement
             PreparedStatement statement = conn.prepareStatement(query);
