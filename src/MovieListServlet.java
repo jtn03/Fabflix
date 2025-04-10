@@ -26,7 +26,7 @@ public class MovieListServlet extends HttpServlet {
 
     public void init(ServletConfig config) {
         try {
-            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedbexample");
+            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
         } catch (NamingException e) {
             e.printStackTrace();
         }
@@ -48,7 +48,20 @@ public class MovieListServlet extends HttpServlet {
             // Declare our statement
             Statement statement = conn.createStatement();
 
-            String query = "SELECT * from stars";
+            String query = "SELECT m.*," +
+                    "(SELECT GROUP_CONCAT(g.name SEPARATOR ', ') " +
+                    "FROM genres g, genres_in_movies gim " +
+                    "WHERE g.id=gim.genreId AND gim.movieId=m.id " +
+                    "LIMIT 3) AS first3_genres, " +
+                    "(SELECT GROUP_CONCAT(CONCAT(s.id, ':', s.name) SEPARATOR ', ') " +
+                    "FROM stars s, stars_in_movies sim " +
+                    "WHERE s.id=sim.starId AND sim.movieId=m.id " +
+                    "LIMIT 3) AS first3_stars, " +
+                    "r.rating " +
+                    "FROM movies m, ratings r " +
+                    "WHERE m.id=r.movieId " +
+                    "ORDER BY r.rating DESC " +
+                    "LIMIT 20";
 
             // Perform the query
             ResultSet rs = statement.executeQuery(query);
@@ -57,15 +70,23 @@ public class MovieListServlet extends HttpServlet {
 
             // Iterate through each row of rs
             while (rs.next()) {
-                String star_id = rs.getString("id");
-                String star_name = rs.getString("name");
-                String star_dob = rs.getString("birthYear");
+                String movie_id = rs.getString("id");
+                String movie_title = rs.getString("title");
+                String movie_year = rs.getString("year");
+                String movie_director = rs.getString("director");
+                String first3_genres = rs.getString("first3_genres");
+                String first3_stars = rs.getString("first3_stars");
+                String rating = rs.getString("rating");
 
                 // Create a JsonObject based on the data we retrieve from rs
                 JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("star_id", star_id);
-                jsonObject.addProperty("star_name", star_name);
-                jsonObject.addProperty("star_dob", star_dob);
+                jsonObject.addProperty("movie_id", movie_id);
+                jsonObject.addProperty("movie_title", movie_title);
+                jsonObject.addProperty("movie_year", movie_year);
+                jsonObject.addProperty("movie_director", movie_director);
+                jsonObject.addProperty("first3_genres", first3_genres);
+                jsonObject.addProperty("first3_stars", first3_stars);
+                jsonObject.addProperty("rating", rating);
 
                 jsonArray.add(jsonObject);
             }
