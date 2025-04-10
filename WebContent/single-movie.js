@@ -38,11 +38,11 @@ function getParameterByName(target) {
 
 function handleResult(resultData) {
 
-    console.log("handleResult: populating star info from resultData");
+    console.log("handleResult: populating movie info from resultData");
 
-    // populate the star info h3
-    // find the empty h3 body by id "star_info"
-    let starInfoElement = jQuery("#star_info");
+    // populate the movie info h3
+    // find the empty h3 body by id "movie_info"
+    let movieInfoElement = jQuery("#movie_info");
 
     let starsStr = resultData[0]["movie_stars"];
     let starIdsStr = resultData[0]["movie_starIds"]
@@ -55,12 +55,11 @@ function handleResult(resultData) {
     });
 
     // append two html <p> created to the h3 body, which will refresh the page
-    starInfoElement.append("<p>Title: " + resultData[0]["movie_title"] + "</p>" +
+    movieInfoElement.append("<p>Title: " + resultData[0]["movie_title"] + "</p>" +
         "<p>Year: " + resultData[0]["movie_year"] + "</p>" +
-        "<p>Title: " + resultData[0]["movie_title"] + "</p>" +
         "<p>Director: " + resultData[0]["movie_director"] + "</p>" +
         "<p>Genres: " + resultData[0]["genres"] + "</p>" +
-        "<p>Stars: " + starLinks.join(", ") + "</p>" +
+        "<p>Stars: " + starsLinks.join(", ") + "</p>" +
         "<p>Rating: " + resultData[0]["movie_rating"] + "</p>");
 }
 
@@ -75,6 +74,6 @@ let movieId = getParameterByName('id');
 jQuery.ajax({
     dataType: "json",  // Setting return data type
     method: "GET",// Setting request method
-    url: "api/single-movie?id=" + movieId, // Setting request url, which is mapped by StarsServlet in Stars.java
-    success: (resultData) => handleResult(resultData) // Setting callback function to handle data returned successfully by the SingleStarServlet
+    url: "api/single-movie?id=" + movieId,
+    success: (resultData) => handleResult(resultData)
 });
