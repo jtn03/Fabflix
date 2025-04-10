@@ -51,14 +51,14 @@ function handleResult(resultData) {
     let starsLinks = starsArray.map((star, index) => {
         star = star.trim();
         let star_id = starIdsArray[index].trim();
-        return `<a href="single-star.html?id=" + star_id + '">' + star + '</a>`;
+        return '<a href="single-star.html?id=' + star_id + '">' + star + '</a>';
     });
 
     // append two html <p> created to the h3 body, which will refresh the page
     movieInfoElement.append("<p>Title: " + resultData[0]["movie_title"] + "</p>" +
         "<p>Year: " + resultData[0]["movie_year"] + "</p>" +
         "<p>Director: " + resultData[0]["movie_director"] + "</p>" +
-        "<p>Genres: " + resultData[0]["genres"] + "</p>" +
+        "<p>Genres: " + resultData[0]["movie_genres"] + "</p>" +
         "<p>Stars: " + starsLinks.join(", ") + "</p>" +
         "<p>Rating: " + resultData[0]["movie_rating"] + "</p>");
 }

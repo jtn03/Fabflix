@@ -4,7 +4,7 @@
          version="3.1">
     <display-name>cs122b-spring25-project1</display-name>
     <welcome-file-list>
-        <welcome-file>single-movie?id=tt0112502.html</welcome-file>
+        <welcome-file>movie-list.html</welcome-file>
     </welcome-file-list>
 
     <!-- Register the DataSource which defined in META-INF/context.xml-->
