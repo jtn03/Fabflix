@@ -12,6 +12,7 @@ import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
@@ -26,7 +27,7 @@ public class MovieListServlet extends HttpServlet {
 
     public void init(ServletConfig config) {
         try {
-            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedbexample");
+            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
         } catch (NamingException e) {
             e.printStackTrace();
         }
@@ -46,31 +47,81 @@ public class MovieListServlet extends HttpServlet {
         try (Connection conn = dataSource.getConnection()) {
 
             // Declare our statement
-            Statement statement = conn.createStatement();
-
-            String query = "SELECT * from stars";
+            Statement moviesStatement = conn.createStatement();
+            String moviesQuery = "SELECT * " +
+                    "FROM movies m, ratings r " +
+                    "WHERE m.id=r.movieId " +
+                    "ORDER BY r.rating DESC " +
+                    "LIMIT 20";
 
             // Perform the query
-            ResultSet rs = statement.executeQuery(query);
+            ResultSet moviesRs = moviesStatement.executeQuery(moviesQuery);
 
             JsonArray jsonArray = new JsonArray();
 
-            // Iterate through each row of rs
-            while (rs.next()) {
-                String star_id = rs.getString("id");
-                String star_name = rs.getString("name");
-                String star_dob = rs.getString("birthYear");
+            // Iterate through each row of rs (each movie)
+            while (moviesRs.next()) {
+                // Start with getting data from moviesRs
+                String movie_id = moviesRs.getString("id");
+                String movie_title = moviesRs.getString("title");
+                String movie_year = moviesRs.getString("year");
+                String movie_director = moviesRs.getString("director");
+                String rating = moviesRs.getString("rating");
 
-                // Create a JsonObject based on the data we retrieve from rs
+                // Create a JsonObject based on the data we retrieve from moviesRs
                 JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("star_id", star_id);
-                jsonObject.addProperty("star_name", star_name);
-                jsonObject.addProperty("star_dob", star_dob);
+                jsonObject.addProperty("movie_id", movie_id);
+                jsonObject.addProperty("movie_title", movie_title);
+                jsonObject.addProperty("movie_year", movie_year);
+                jsonObject.addProperty("movie_director", movie_director);
+                jsonObject.addProperty("rating", rating);
+
+                // Get first 3 genres
+                String genresQuery = "SELECT g.name " +
+                        "FROM genres g, genres_in_movies gim " +
+                        "WHERE g.id=gim.genreId " +
+                        "AND gim.movieId=? " +
+                        "LIMIT 3";
+                PreparedStatement genresStatement = conn.prepareStatement(genresQuery);
+                genresStatement.setString(1, movie_id);
+                ResultSet genresRs = genresStatement.executeQuery();
+
+                JsonArray genresArray = new JsonArray();
+                while (genresRs.next()) {
+                    String genre_name = genresRs.getString("name");
+                    genresArray.add(genre_name);
+                }
+                genresRs.close();
+                genresStatement.close();
+                jsonObject.add("first3_genres", genresArray);
+
+                // Get first 3 stars
+                String starsQuery = "SELECT s.id, s.name " +
+                        "FROM stars s, stars_in_movies sim " +
+                        "WHERE s.id=sim.starId " +
+                        "AND sim.movieId=? " +
+                        "LIMIT 3";
+                PreparedStatement starsStatement = conn.prepareStatement(starsQuery);
+                starsStatement.setString(1, movie_id);
+                ResultSet starsRs = starsStatement.executeQuery();
+
+                JsonArray starsArray = new JsonArray();
+                while (starsRs.next()) {
+                    JsonObject starsJsonObject = new JsonObject();
+                    String star_id = starsRs.getString("id");
+                    starsJsonObject.addProperty("star_id", star_id);
+                    String star_name = starsRs.getString("name");
+                    starsJsonObject.addProperty("star_name", star_name);
+                    starsArray.add(starsJsonObject);
+                }
+                starsRs.close();
+                starsStatement.close();
+                jsonObject.add("first3_stars", starsArray);
 
                 jsonArray.add(jsonObject);
             }
-            rs.close();
-            statement.close();
+            moviesRs.close();
+            moviesStatement.close();
 
             // Log to localhost log
             request.getServletContext().log("getting " + jsonArray.size() + " results");
