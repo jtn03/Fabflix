@@ -26,9 +26,9 @@ CREATE TABLE stars_in_movies(
 );
 
 CREATE TABLE genres(
-	genreID INTEGER AUTO_INCREMENT,
+	id INTEGER AUTO_INCREMENT,
     name VARCHAR(32) NOT NULL,
-    PRIMARY KEY (genreID)
+    PRIMARY KEY (id)
 );
 
 CREATE TABLE genres_in_movies(
@@ -36,7 +36,7 @@ CREATE TABLE genres_in_movies(
     movieID VARCHAR(10) NOT NULL,
     PRIMARY KEY (genreID, movieId),
 	FOREIGN KEY (movieId) REFERENCES movies (id),  
-	FOREIGN KEY (genreId) REFERENCES genres (genreId)
+	FOREIGN KEY (genreId) REFERENCES genres (id)
 );
 
 CREATE TABLE creditcards (
