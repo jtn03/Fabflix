@@ -45,8 +45,15 @@ function handleResult(resultData) {
     let starInfoElement = jQuery("#star_info");
 
     // append two html <p> created to the h3 body, which will refresh the page
-    starInfoElement.append("<p>Star Name: " + resultData[0]["star_name"] + "</p>" +
-        "<p>Date Of Birth: " + resultData[0]["star_dob"] + "</p>");
+    if (resultData[0]["star_dob"]) {
+        starInfoElement.append("<p>Star Name: " + resultData[0]["star_name"] + "</p>" +
+            "<p>Date Of Birth: " + resultData[0]["star_dob"] + "</p>");
+    }
+    else {
+        starInfoElement.append("<p>Star Name: " + resultData[0]["star_name"] + "</p>" +
+            "<p>Date Of Birth: N/A</p>");
+    }
+
 
     console.log("handleResult: populating movie table from resultData");
 
@@ -55,12 +62,19 @@ function handleResult(resultData) {
     let movieTableBodyElement = jQuery("#movie_table_body");
 
     // Concatenate the html tags with resultData jsonObject to create table rows
-    for (let i = 0; i < Math.min(10, resultData.length); i++) {
+    let moviesList = resultData[0]["movies"];
+    for (let i = 0; i < Math.min(10, moviesList.length); i++) {
         let rowHTML = "";
         rowHTML += "<tr>";
-        rowHTML += "<th>" + resultData[i]["movie_title"] + "</th>";
-        rowHTML += "<th>" + resultData[i]["movie_year"] + "</th>";
-        rowHTML += "<th>" + resultData[i]["movie_director"] + "</th>";
+        rowHTML +=
+            "<th>" +
+            // Add a link to single-movie.html with id passed with GET url parameter
+            '<a href="single-movie.html?id=' + moviesList[i]['movie_id'] + '">'
+            + moviesList[i]["movie_title"] +     // display movie_title for the link text
+            '</a>' +
+            "</th>";
+        rowHTML += "<th>" + moviesList[i]["movie_year"] + "</th>";
+        rowHTML += "<th>" + moviesList[i]["movie_director"] + "</th>";
         rowHTML += "</tr>";
 
         // Append the row created to the table body, which will refresh the page
