@@ -47,11 +47,11 @@ function handleResult(resultData) {
     // append two html <p> created to the h3 body, which will refresh the page
     if (resultData[0]["star_dob"]) {
         starInfoElement.append("<p>Star Name: " + resultData[0]["star_name"] + "</p>" +
-            "<p>Date Of Birth: " + resultData[0]["star_dob"] + "</p>");
+            "<p>Year Of Birth: " + resultData[0]["star_dob"] + "</p>");
     }
     else {
         starInfoElement.append("<p>Star Name: " + resultData[0]["star_name"] + "</p>" +
-            "<p>Date Of Birth: N/A</p>");
+            "<p>Year Of Birth: N/A</p>");
     }
 
 
@@ -63,7 +63,7 @@ function handleResult(resultData) {
 
     // Concatenate the html tags with resultData jsonObject to create table rows
     let moviesList = resultData[0]["movies"];
-    for (let i = 0; i < Math.min(10, moviesList.length); i++) {
+    for (let i = 0; i < moviesList.length; i++) {
         let rowHTML = "";
         rowHTML += "<tr>";
         rowHTML +=
