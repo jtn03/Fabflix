@@ -25,7 +25,7 @@ public class SingleStarServlet extends HttpServlet {
 
     public void init(ServletConfig config) {
         try {
-            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedbexample");
+            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
         } catch (NamingException e) {
             e.printStackTrace();
         }
@@ -53,48 +53,65 @@ public class SingleStarServlet extends HttpServlet {
             // Get a connection from dataSource
 
             // Construct a query with parameter represented by "?"
-            String query = "SELECT * from stars as s, stars_in_movies as sim, movies as m " +
-                    "where m.id = sim.movieId and sim.starId = s.id and s.id = ?";
+            String starQuery = "SELECT * " +
+                    "FROM stars s " +
+                    "WHERE s.id = ?";
 
             // Declare our statement
-            PreparedStatement statement = conn.prepareStatement(query);
+            PreparedStatement starStatement = conn.prepareStatement(starQuery);
 
             // Set the parameter represented by "?" in the query to the id we get from url,
             // num 1 indicates the first "?" in the query
-            statement.setString(1, id);
+            starStatement.setString(1, id);
 
             // Perform the query
-            ResultSet rs = statement.executeQuery();
+            ResultSet starRs = starStatement.executeQuery();
 
             JsonArray jsonArray = new JsonArray();
 
-            // Iterate through each row of rs
-            while (rs.next()) {
+            // Iterate through each row of rs (each movie)
+            while (starRs.next()) {
 
-                String starId = rs.getString("starId");
-                String starName = rs.getString("name");
-                String starDob = rs.getString("birthYear");
+                // Get star info
+                String starName = starRs.getString("name");
+                String starDob = starRs.getString("birthYear");
 
-                String movieId = rs.getString("movieId");
-                String movieTitle = rs.getString("title");
-                String movieYear = rs.getString("year");
-                String movieDirector = rs.getString("director");
-
-                // Create a JsonObject based on the data we retrieve from rs
-
+                // Create a JsonObject based on the data we retrieve from starRs
                 JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("star_id", starId);
                 jsonObject.addProperty("star_name", starName);
                 jsonObject.addProperty("star_dob", starDob);
-                jsonObject.addProperty("movie_id", movieId);
-                jsonObject.addProperty("movie_title", movieTitle);
-                jsonObject.addProperty("movie_year", movieYear);
-                jsonObject.addProperty("movie_director", movieDirector);
+
+                // Get associated movies
+                String moviesQuery = "SELECT * " +
+                        "FROM movies m, stars_in_movies sim " +
+                        "WHERE m.id=sim.movieId AND sim.starId=? ";
+                PreparedStatement moviesStatement = conn.prepareStatement(moviesQuery);
+                moviesStatement.setString(1, id);
+                ResultSet moviesRs = moviesStatement.executeQuery();
+
+                JsonArray moviesArray = new JsonArray();
+                while (moviesRs.next()) {
+                    JsonObject moviesJsonObject = new JsonObject();
+                    String movieId = moviesRs.getString("movieId");
+                    String movieTitle = moviesRs.getString("title");
+                    String movieYear = moviesRs.getString("year");
+                    String movieDirector = moviesRs.getString("director");
+
+                    moviesJsonObject.addProperty("movie_id", movieId);
+                    moviesJsonObject.addProperty("movie_title", movieTitle);
+                    moviesJsonObject.addProperty("movie_year", movieYear);
+                    moviesJsonObject.addProperty("movie_director", movieDirector);
+
+                    moviesArray.add(moviesJsonObject);
+                }
+                moviesRs.close();
+                moviesStatement.close();
+                jsonObject.add("movies", moviesArray);
 
                 jsonArray.add(jsonObject);
             }
-            rs.close();
-            statement.close();
+            starRs.close();
+            starStatement.close();
 
             // Write JSON string to output
             out.write(jsonArray.toString());
