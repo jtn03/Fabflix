@@ -45,13 +45,10 @@ function handleResult(resultData) {
     let movieInfoElement = jQuery("#movie_info");
 
     let starsStr = resultData[0]["movie_stars"];
-    let starIdsStr = resultData[0]["movie_starIds"]
     let starsArray = starsStr.split(", ");
-    let starIdsArray = starIdsStr.split(", ");
-    let starsLinks = starsArray.map((star, index) => {
-        star = star.trim();
-        let star_id = starIdsArray[index].trim();
-        return '<a href="single-star.html?id=' + star_id + '">' + star + '</a>';
+    let starsLinks = starsArray.map((star) => {
+        let [star_id, star_name] = star.split(":")
+        return '<a href="single-star.html?id=' + star_id + '">' + star_name + '</a>';
     });
 
     // append two html <p> created to the h3 body, which will refresh the page
