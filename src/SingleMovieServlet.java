@@ -53,18 +53,16 @@ public class SingleMovieServlet extends HttpServlet {
             // Get a connection from dataSource
 
             // Construct a query with parameter represented by "?"
-            String query = "SELECT m.*, ROUND(AVG(r.rating), 2) AS avg_rating," +
-                    "GROUP_CONCAT(DISTINCT g.name ORDER BY g.name SEPARATOR ', ') AS genres, " +
-                    "GROUP_CONCAT(DISTINCT s.name ORDER BY s.name SEPARATOR ', ') AS stars, " +
-                    "GROUP_CONCAT(DISTINCT s.id ORDER BY s.id SEPARATOR ', ') AS starIds " +
+            String query = "SELECT m.*, r.rating," +
+                    "GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') AS genres, " +
+                    "GROUP_CONCAT(DISTINCT CONCAT(s.id, ':', s.name) SEPARATOR ', ') AS stars " +
                     "FROM movies AS m " +
                     "JOIN ratings AS r ON m.id = r.movieId " +
                     "JOIN genres_in_movies AS gim ON m.id = gim.movieID " +
                     "JOIN genres AS g ON gim.genreID = g.id " +
                     "JOIN stars_in_movies AS sim ON m.id = sim.movieID " +
                     "JOIN stars AS s ON sim.starId = s.id " +
-                    "WHERE m.id = ? " +
-                    "GROUP BY m.id; ";
+                    "WHERE m.id = ? ";
 
             // Declare our statement
             PreparedStatement statement = conn.prepareStatement(query);
@@ -85,10 +83,9 @@ public class SingleMovieServlet extends HttpServlet {
                 String movieTitle = rs.getString("title");
                 String movieYear = rs.getString("year");
                 String movieDirector = rs.getString("director");
-                String movieRating = rs.getString("avg_rating");
+                String movieRating = rs.getString("rating");
                 String movieGenres = rs.getString("genres");
                 String movieStars = rs.getString("stars");
-                String movieStarIds = rs.getString("starIds");
 
                 // Create a JsonObject based on the data we retrieve from rs
 
@@ -100,7 +97,6 @@ public class SingleMovieServlet extends HttpServlet {
                 jsonObject.addProperty("movie_rating", movieRating);
                 jsonObject.addProperty("movie_genres", movieGenres);
                 jsonObject.addProperty("movie_stars", movieStars);
-                jsonObject.addProperty("movie_starIds", movieStarIds);
 
                 jsonArray.add(jsonObject);
             }
