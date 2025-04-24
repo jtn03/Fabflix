@@ -20,10 +20,25 @@
     <title>Movie List</title>
 </head>
 <body>
-
-
-<h1>Top 20 Rated Movies</h1>
-
+<form id="searchForm" action="form" method="GET" class="container my-3">
+    <div class="row align-items-center">
+        <div class="col-md-2">
+            <input type="text" id="searchTitle" class="form-control" placeholder="Title">
+        </div>
+        <div class="col-md-2">
+            <input type="text" id="searchYear" class="form-control" placeholder="Year">
+        </div>
+        <div class="col-md-2">
+            <input type="text" id="searchDirector" class="form-control" placeholder="Director">
+        </div>
+        <div class="col-md-3">
+            <input type="text" id="searchStar" class="form-control" placeholder="Star">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+    </div>
+</form>
 <!-- Id "movie_table" is useful for jQuery to find the html element with id, class here is mapping to Bootstrap defined class CSS -->
 <table id=movie_table class="table table-striped">
     <!-- Create a table header -->
