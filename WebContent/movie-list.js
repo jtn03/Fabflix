@@ -8,6 +8,21 @@
  *      2. Populate the data to correct html elements.
  */
 
+function getParameterByName(target) {
+    // Get request URL
+    let url = window.location.href;
+    // Encode target parameter name to url encoding
+    target = target.replace(/[\[\]]/g, "\\$&");
+
+    // Ues regular expression to find matched parameter value
+    let regex = new RegExp("[?&]" + target + "(=([^&#]*)|&|#|$)"),
+        results = regex.exec(url);
+    if (!results) return null;
+    if (!results[2]) return '';
+
+    // Return the decoded parameter value
+    return decodeURIComponent(results[2].replace(/\+/g, " "));
+}
 
 /**
  * Handles the data returned by the API, read the jsonObject and populate data into html elements
@@ -54,15 +69,31 @@ function handleMovieListResult(resultData) {
     }
 }
 
-
 /**
  * Once this .js is loaded, following scripts will be executed by the browser
  */
 
-// Makes the HTTP GET request and registers on success callback function handleMovieListResult
+let title = getParameterByName("title");
+let year = getParameterByName("year");
+let director = getParameterByName("director");
+let star = getParameterByName("star")
+let urlParams = new URLSearchParams();
+if (title) {
+    urlParams.append("title", title);
+}
+if (year) {
+    urlParams.append("year", year);
+}
+if (director) {
+    urlParams.append("director", director);
+}
+if (star) {
+    urlParams.append("star", star);
+}
+
 jQuery.ajax({
     dataType: "json", // Setting return data type
     method: "GET", // Setting request method
-    url: "api/movielist", // Setting request url, which is mapped by MovieListServlet in MovieListServlet.java
+    url: "api/movielist" + "?" + urlParams.toString(), // Setting request url, which is mapped by MovieListServlet in MovieListServlet.java
     success: (resultData) => handleMovieListResult(resultData) // Setting callback function to handle data returned successfully by the MovieListServlet
 });

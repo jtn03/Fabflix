@@ -15,6 +15,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 
 // Declaring a WebServlet called MovieListServlet, which maps to url "/api/movielist"
@@ -40,6 +42,11 @@ public class MovieListServlet extends HttpServlet {
 
         response.setContentType("application/json"); // Response mime type
 
+        String title = request.getParameter("title");
+        String year = request.getParameter("year");
+        String director = request.getParameter("director");
+        String star = request.getParameter("star");
+
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();
 
@@ -47,15 +54,54 @@ public class MovieListServlet extends HttpServlet {
         try (Connection conn = dataSource.getConnection()) {
 
             // Declare our statement
-            Statement moviesStatement = conn.createStatement();
+            // Statement moviesStatement = conn.createStatement();
+            String moviesQuery = "SELECT m.*, r.rating," +
+                        "GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') AS genres, " +
+                        "GROUP_CONCAT(DISTINCT CONCAT(s.id, ':', s.name) SEPARATOR ', ') AS stars " +
+                        "FROM movies AS m " +
+                        "JOIN ratings AS r ON m.id = r.movieId " +
+                        "JOIN genres_in_movies AS gim ON m.id = gim.movieID " +
+                        "JOIN genres AS g ON gim.genreID = g.id " +
+                        "JOIN stars_in_movies AS sim ON m.id = sim.movieID " +
+                        "JOIN stars AS s ON sim.starId = s.id " +
+                        "WHERE 1=1 ";
+
+            List<String> conditions = new ArrayList<>();
+            List<String> parameters = new ArrayList<>();
+
+            if (title != null && !title.trim().isEmpty()) {
+                conditions.add("AND m.title LIKE ?");
+                parameters.add("%" + title.trim() + "%");
+            }
+            if (year != null && !year.trim().isEmpty()) {
+                conditions.add("AND m.year = ?");
+                parameters.add(year.trim());
+            }
+            if (director != null && !director.trim().isEmpty()) {
+                conditions.add("AND m.director LIKE ?");
+                parameters.add("%" + director.trim() + "%");
+            }
+            if (star != null && !star.trim().isEmpty()) {
+                conditions.add("AND s.name LIKE ?");
+                parameters.add("%" + star.trim() + "%");
+            }
+
+            moviesQuery = moviesQuery + String.join(" ", conditions) + "GROUP BY m.id";
+            /*
             String moviesQuery = "SELECT * " +
                     "FROM movies m, ratings r " +
                     "WHERE m.id=r.movieId " +
                     "ORDER BY r.rating DESC " +
                     "LIMIT 20";
 
+             */
+            PreparedStatement moviesStatement = conn.prepareStatement(moviesQuery);
+            for (int i=0; i < parameters.size(); i++) {
+                moviesStatement.setString(i + 1, parameters.get(i));
+            }
+
             // Perform the query
-            ResultSet moviesRs = moviesStatement.executeQuery(moviesQuery);
+            ResultSet moviesRs = moviesStatement.executeQuery();
 
             JsonArray jsonArray = new JsonArray();
 
