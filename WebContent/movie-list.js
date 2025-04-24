@@ -69,6 +69,36 @@ function handleMovieListResult(resultData) {
     }
 }
 
+jQuery("#searchForm").submit(function (event) {
+    event.preventDefault(); // Prevent form submission (page reload)
+
+    // Get search parameters from form inputs
+    let title = jQuery("#searchTitle").val().trim();
+    let year = jQuery("#searchYear").val().trim();
+    let director = jQuery("#searchDirector").val().trim();
+    let star = jQuery("#searchStar").val().trim();
+
+
+    let urlParams = new URLSearchParams();
+    if (title) {
+        urlParams.append("title", title);
+    }
+    if (year) {
+        urlParams.append("year", year);
+    }
+    if (director) {
+        urlParams.append("director", director);
+    }
+    if (star) {
+        urlParams.append("star", star);
+    }
+
+
+    // Redirect to the Movie List Page with search parameters
+    window.location.href = "movie-list.html?" + urlParams.toString();
+    // Make the API request with search parameters
+});
+
 /**
  * Once this .js is loaded, following scripts will be executed by the browser
  */
