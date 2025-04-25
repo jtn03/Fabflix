@@ -107,6 +107,8 @@ let title = getParameterByName("title");
 let year = getParameterByName("year");
 let director = getParameterByName("director");
 let star = getParameterByName("star")
+let restore = getParameterByName("restore");
+
 let urlParams = new URLSearchParams();
 if (title) {
     urlParams.append("title", title);
@@ -119,6 +121,9 @@ if (director) {
 }
 if (star) {
     urlParams.append("star", star);
+}
+if (restore) {
+    urlParams.append("restore", restore);
 }
 
 jQuery.ajax({
