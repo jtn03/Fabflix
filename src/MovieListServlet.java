@@ -8,6 +8,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -41,14 +43,27 @@ public class MovieListServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
 
         response.setContentType("application/json"); // Response mime type
+        // Output stream to STDOUT
+        PrintWriter out = response.getWriter();
 
+        // Restore from session
+        HttpSession session = request.getSession();
+        if ("true".equals(request.getParameter("restore"))) {
+            String cachedData = (String) session.getAttribute("lastMovieList");
+            if (cachedData != null) {
+                out.write(cachedData);
+                response.setStatus(200);
+                out.close();
+                return;
+            }
+        }
+
+        // Get parameters from AJAX
         String title = request.getParameter("title");
         String year = request.getParameter("year");
         String director = request.getParameter("director");
         String star = request.getParameter("star");
 
-        // Output stream to STDOUT
-        PrintWriter out = response.getWriter();
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
         try (Connection conn = dataSource.getConnection()) {
@@ -87,14 +102,7 @@ public class MovieListServlet extends HttpServlet {
             }
 
             moviesQuery = moviesQuery + String.join(" ", conditions) + "GROUP BY m.id";
-            /*
-            String moviesQuery = "SELECT * " +
-                    "FROM movies m, ratings r " +
-                    "WHERE m.id=r.movieId " +
-                    "ORDER BY r.rating DESC " +
-                    "LIMIT 20";
 
-             */
             PreparedStatement moviesStatement = conn.prepareStatement(moviesQuery);
             for (int i=0; i < parameters.size(); i++) {
                 moviesStatement.setString(i + 1, parameters.get(i));
@@ -168,6 +176,9 @@ public class MovieListServlet extends HttpServlet {
             }
             moviesRs.close();
             moviesStatement.close();
+
+            // Set session
+            session.setAttribute("lastMovieList", jsonArray.toString());
 
             // Log to localhost log
             request.getServletContext().log("getting " + jsonArray.size() + " results");
