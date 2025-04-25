@@ -8,6 +8,8 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -15,6 +17,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 
 // Declaring a WebServlet called MovieListServlet, which maps to url "/api/movielist"
@@ -39,23 +43,73 @@ public class MovieListServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
 
         response.setContentType("application/json"); // Response mime type
-
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();
+
+        // Restore from session
+        HttpSession session = request.getSession();
+        if ("true".equals(request.getParameter("restore"))) {
+            String cachedData = (String) session.getAttribute("lastMovieList");
+            if (cachedData != null) {
+                out.write(cachedData);
+                response.setStatus(200);
+                out.close();
+                return;
+            }
+        }
+
+        // Get parameters from AJAX
+        String title = request.getParameter("title");
+        String year = request.getParameter("year");
+        String director = request.getParameter("director");
+        String star = request.getParameter("star");
+
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
         try (Connection conn = dataSource.getConnection()) {
 
             // Declare our statement
-            Statement moviesStatement = conn.createStatement();
-            String moviesQuery = "SELECT * " +
-                    "FROM movies m, ratings r " +
-                    "WHERE m.id=r.movieId " +
-                    "ORDER BY r.rating DESC " +
-                    "LIMIT 20";
+            // Statement moviesStatement = conn.createStatement();
+            String moviesQuery = "SELECT m.*, r.rating," +
+                        "GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') AS genres, " +
+                        "GROUP_CONCAT(DISTINCT CONCAT(s.id, ':', s.name) SEPARATOR ', ') AS stars " +
+                        "FROM movies AS m " +
+                        "JOIN ratings AS r ON m.id = r.movieId " +
+                        "JOIN genres_in_movies AS gim ON m.id = gim.movieID " +
+                        "JOIN genres AS g ON gim.genreID = g.id " +
+                        "JOIN stars_in_movies AS sim ON m.id = sim.movieID " +
+                        "JOIN stars AS s ON sim.starId = s.id " +
+                        "WHERE 1=1 ";
+
+            List<String> conditions = new ArrayList<>();
+            List<String> parameters = new ArrayList<>();
+
+            if (title != null && !title.trim().isEmpty()) {
+                conditions.add("AND m.title LIKE ?");
+                parameters.add("%" + title.trim() + "%");
+            }
+            if (year != null && !year.trim().isEmpty()) {
+                conditions.add("AND m.year = ?");
+                parameters.add(year.trim());
+            }
+            if (director != null && !director.trim().isEmpty()) {
+                conditions.add("AND m.director LIKE ?");
+                parameters.add("%" + director.trim() + "%");
+            }
+            if (star != null && !star.trim().isEmpty()) {
+                conditions.add("AND s.name LIKE ?");
+                parameters.add("%" + star.trim() + "%");
+            }
+
+            moviesQuery = moviesQuery + String.join(" ", conditions) + "GROUP BY m.id";
+
+            PreparedStatement moviesStatement = conn.prepareStatement(moviesQuery);
+            for (int i=0; i < parameters.size(); i++) {
+                moviesStatement.setString(i + 1, parameters.get(i));
+            }
 
             // Perform the query
-            ResultSet moviesRs = moviesStatement.executeQuery(moviesQuery);
+            ResultSet moviesRs = moviesStatement.executeQuery();
 
             JsonArray jsonArray = new JsonArray();
 
@@ -122,6 +176,9 @@ public class MovieListServlet extends HttpServlet {
             }
             moviesRs.close();
             moviesStatement.close();
+
+            // Set session
+            session.setAttribute("lastMovieList", jsonArray.toString());
 
             // Log to localhost log
             request.getServletContext().log("getting " + jsonArray.size() + " results");

@@ -51,6 +51,14 @@ function handleResult(resultData) {
         return '<a href="single-star.html?id=' + star_id + '">' + star_name + '</a>';
     });
 
+    let genresStr = resultData[0]["movie_genres"];
+    let genresArray = genresStr.split(", ");
+    genresArray.sort();
+    let genresLinks = genresArray.map((genre) => {
+        let [genre_id, genre_name] = genre.split(":")
+        return '<a href="single-'
+    });
+
     // append two html <p> created to the h3 body, which will refresh the page
     movieInfoElement.append("<p>Title: " + resultData[0]["movie_title"] + "</p>" +
         "<p>Year: " + resultData[0]["movie_year"] + "</p>" +
