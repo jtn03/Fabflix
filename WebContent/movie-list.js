@@ -8,6 +8,12 @@
  *      2. Populate the data to correct html elements.
  */
 
+// Global variables to track pagination state
+let currentPage = 1;
+let itemsPerPage = 10;
+let currentSort = "title_asc_rating_asc"; // Initial sorting
+let previousResultsCount = -1
+
 function getParameterByName(target) {
     // Get request URL
     let url = window.location.href;
@@ -31,27 +37,54 @@ function getParameterByName(target) {
 function handleMovieListResult(resultData) {
     console.log("handleMovieListResult: populating movie table from resultData");
 
+    // Clear table for each update
+    $("#movie_table_body").empty();
+
+    // Extract page info and movies from the response
+    const pageInfo = resultData["page_info"]
+    const movies = resultData["movies"];
+    const moviesCount = movies.length;
+
+    // Update pagination info
+    if (pageInfo) {
+        currentPage = pageInfo["page"];
+        itemsPerPage = pageInfo["limit"];
+        if (pageInfo["sort"]) {
+            currentSort = pageInfo["sort"];
+        }
+    }
+
+    const isLastPage = moviesCount < itemsPerPage ||
+        (moviesCount === 0);
+
+    // Store current count for next comparison
+    previousResultsCount = moviesCount;
+
+    // Update UI elements to match server state
+    $('#movies_per_page').val(itemsPerPage);
+    $('#sortOption').val(currentSort);
+
+
     // Populate the movie table
     // Find the empty table body by id "movie_table_body"
     let movieTableBodyElement = jQuery("#movie_table_body");
 
-    // Iterate through resultData, no more than 20 entries
-    for (let i = 0; i < Math.min(20, resultData.length); i++) {
-
-        // Concatenate the html tags with resultData jsonObject
+    // Iterate through movies array
+    for (let i = 0; i < movies.length; i++) {
+        // Concatenate the html tags with movie jsonObject
         let rowHTML = "";
         rowHTML += "<tr>";
         rowHTML +=
             "<th>" +
             // Add a link to single-movie.html with id passed with GET url parameter
-            '<a href="single-movie.html?id=' + resultData[i]['movie_id'] + '">'
-            + resultData[i]["movie_title"] +     // display movie_title for the link text
+            '<a href="single-movie.html?id=' + movies[i]['movie_id'] + '">'
+            + movies[i]["movie_title"] +     // display movie_title for the link text
             '</a>' +
             "</th>";
-        rowHTML += "<th>" + resultData[i]["movie_year"] + "</th>";
-        rowHTML += "<th>" + resultData[i]["movie_director"] + "</th>";
-        // rowHTML += "<th>" + resultData[i]["first3_genres"].join(", ") + "</th>";
-        let genreList = resultData[i]["first3_genres"];
+        rowHTML += "<th>" + movies[i]["movie_year"] + "</th>";
+        rowHTML += "<th>" + movies[i]["movie_director"] + "</th>";
+
+        let genreList = movies[i]["first3_genres"];
         rowHTML +=
             "<th>" +
             genreList.map((genre) => {
@@ -60,23 +93,141 @@ function handleMovieListResult(resultData) {
             }).join(", ");
         rowHTML += "</th>";
 
-        let starList = resultData[i]["first3_stars"];
+        let starList = movies[i]["first3_stars"];
         rowHTML +=
             "<th>" +
             starList.map((star) => {
-            return '<a href="single-star.html?id=' + star["star_id"] + '">'
-                + star["star_name"] + '</a>';
+                return '<a href="single-star.html?id=' + star["star_id"] + '">'
+                    + star["star_name"] + '</a>';
             }).join(", ");
         rowHTML += "</th>";
 
-        rowHTML += "<th>" + resultData[i]["rating"] + "</th>";
+        rowHTML += "<th>" + movies[i]["rating"] + "</th>";
         rowHTML += "</tr>";
 
         // Append the row created to the table body, which will refresh the page
         movieTableBodyElement.append(rowHTML);
     }
+
+    // Update pagination buttons state
+    updatePaginationButtons(isLastPage);
 }
 
+// Function to update pagination buttons state
+function updatePaginationButtons(isLastPage) {
+    $("#current-page").text(currentPage);
+
+    // Disable previous button if on first page
+    if (currentPage === 1) {
+        $("#prev-page").addClass("disabled");
+    } else {
+        $("#prev-page").removeClass("disabled");
+    }
+
+    // Disable next button if no more results
+    if (isLastPage) {
+        $("#next-page").addClass("disabled");
+    } else {
+        $("#next-page").removeClass("disabled");
+    }
+}
+
+// Function to fetch movies with current parameters
+function fetchMovies() {
+    // Get and prepare parameters
+    let title = getParameterByName("title");
+    let year = getParameterByName("year");
+    let director = getParameterByName("director");
+    let star = getParameterByName("star");
+    let restore = getParameterByName("restore");
+    let genre = getParameterByName("genre");
+    let prefix = getParameterByName("prefix");
+
+    let urlParams = new URLSearchParams();
+    if (title) {
+        urlParams.append("title", title);
+    }
+    if (year) {
+        urlParams.append("year", year);
+    }
+    if (director) {
+        urlParams.append("director", director);
+    }
+    if (star) {
+        urlParams.append("star", star);
+    }
+    if (restore) {
+        urlParams.append("restore", restore);
+    }
+    if (genre) {
+        urlParams.append("genre", genre);
+    }
+    if (prefix) {
+        urlParams.append("prefix", prefix);
+    }
+
+    // Add pagination and sorting parameters
+    urlParams.append("page", currentPage);
+    urlParams.append("limit", itemsPerPage);
+    urlParams.append("sort", currentSort);
+
+    // Make AJAX call
+    jQuery.ajax({
+        dataType: "json", // Setting return data type
+        method: "GET", // Setting request method
+        url: "api/movielist" + "?" + urlParams.toString(), // Setting request url, which is mapped by MovieListServlet
+        success: (resultData) => handleMovieListResult(resultData) // Setting callback function to handle data returned successfully
+    });
+}
+
+// Event handlers for pagination and sorting
+jQuery(document).ready(function() {
+    // Initialize dropdown values
+    $('#movies_per_page').val(itemsPerPage);
+    $('#sortOption').val(currentSort);
+
+    // Handle page size change
+    $('#movies_per_page').change(function() {
+        itemsPerPage = parseInt($(this).val());
+        currentPage = 1; // Reset to first page when changing items per page
+    });
+
+    // Handle sort option change
+    $('#sortOption').change(function() {
+        currentSort = $(this).val();
+        currentPage = 1; // Reset to first page when changing sort order
+    });
+
+    // Apply changes button
+    $('#update_sorting').click(function(e) {
+        e.preventDefault();
+        currentPage = 1; // Reset to first page when preferences change
+        fetchMovies();
+    });
+
+    // Previous page button
+    $('#prev-page').click(function(e) {
+        e.preventDefault();
+        if (currentPage > 1) {
+            currentPage--;
+            fetchMovies();
+        }
+    });
+
+    // Next page button
+    $('#next-page').click(function(e) {
+        e.preventDefault();
+        if (!$('#next-page').hasClass('disabled')) {
+            currentPage++;
+            fetchMovies();
+        }
+    });
+
+    // Initial fetch
+    fetchMovies();
+});
+
+// Handle search form submission
 jQuery("#searchForm").submit(function (event) {
     event.preventDefault(); // Prevent form submission (page reload)
 
@@ -85,7 +236,6 @@ jQuery("#searchForm").submit(function (event) {
     let year = jQuery("#searchYear").val().trim();
     let director = jQuery("#searchDirector").val().trim();
     let star = jQuery("#searchStar").val().trim();
-
 
     let urlParams = new URLSearchParams();
     if (title) {
@@ -101,50 +251,6 @@ jQuery("#searchForm").submit(function (event) {
         urlParams.append("star", star);
     }
 
-
     // Redirect to the Movie List Page with search parameters
     window.location.href = "movie-list.html?" + urlParams.toString();
-    // Make the API request with search parameters
-});
-
-/**
- * Once this .js is loaded, following scripts will be executed by the browser
- */
-
-let title = getParameterByName("title");
-let year = getParameterByName("year");
-let director = getParameterByName("director");
-let star = getParameterByName("star")
-let restore = getParameterByName("restore");
-let genre = getParameterByName("genre");
-let prefix = getParameterByName("prefix");
-
-let urlParams = new URLSearchParams();
-if (title) {
-    urlParams.append("title", title);
-}
-if (year) {
-    urlParams.append("year", year);
-}
-if (director) {
-    urlParams.append("director", director);
-}
-if (star) {
-    urlParams.append("star", star);
-}
-if (restore) {
-    urlParams.append("restore", restore);
-}
-if (genre) {
-    urlParams.append("genre", genre);
-}
-if (prefix) {
-    urlParams.append("prefix", prefix);
-}
-
-jQuery.ajax({
-    dataType: "json", // Setting return data type
-    method: "GET", // Setting request method
-    url: "api/movielist" + "?" + urlParams.toString(), // Setting request url, which is mapped by MovieListServlet in MovieListServlet.java
-    success: (resultData) => handleMovieListResult(resultData) // Setting callback function to handle data returned successfully by the MovieListServlet
 });
