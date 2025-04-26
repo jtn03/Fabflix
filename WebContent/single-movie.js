@@ -68,6 +68,24 @@ function handleResult(resultData) {
         "<p>Rating: " + resultData[0]["movie_rating"] + "</p>");
 }
 
+function addButton() {
+    let movieId = getParameterByName('id');
+    jQuery.ajax({
+        method: "POST",
+        url: "api/shopping-cart",
+        data: {
+            action: "add",
+            movieId: movieId,
+            movieQuantity: 0
+        },
+        success: () => alert("Add to cart was successful!")
+    });
+}
+
+function checkout() {
+    window.location.href = "shopping-cart.html";
+}
+
 /**
  * Once this .js is loaded, following scripts will be executed by the browser\
  */
