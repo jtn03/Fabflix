@@ -10,7 +10,7 @@ public class ShoppingCart {
 
     public void addMovie(Movie movie) {
         for (Movie m : cart) {
-            if (m.getId() == movie.getId()) {
+            if (m.getId().equals(movie.getId())) {
                 m.modifyQuantity(1);
                 return;
             }
@@ -20,12 +20,8 @@ public class ShoppingCart {
 
     public boolean removeMovie(String id) {
         for (Movie m : cart) {
-            if (m.getId() == id) {
-                if (m.getQuantity() > 1) {
-                    m.modifyQuantity(-1);
-                } else {
-                    cart.remove(m);
-                }
+            if (m.getId().equals(id)) {
+                cart.remove(m);
                 return true;
             }
         }
@@ -46,6 +42,15 @@ public class ShoppingCart {
 
     public Movie getMovie(int index) {
         return cart.get(index);
+    }
+
+    public Movie getMoviebyID(String id) {
+        for (Movie m : cart) {
+            if (m.getId().equals(id)) {
+                return m;
+            }
+        }
+        return null;
     }
 
 }
