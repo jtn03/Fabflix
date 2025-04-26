@@ -40,6 +40,53 @@
         </div>
     </div>
 </form>
+
+
+<!-- Pagination and sorting -->
+<div class="container my-3">
+    <div class="row">
+
+        <!-- Movies list per page -->
+        <div class="col-md-2">
+            <div class="form-group">
+                <label for="movies_per_page">Movies Per Page</label>
+                <select id="movies_per_page" class="form-control">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Sorting options -->
+        <div class="col-md-2">
+            <div class="form-group">
+                <label for="sortOption">Sort by:</label>
+                <select id="sortOption" class="form-control">
+                    <option value="title_asc_rating_asc">Title ↑, Rating ↑</option>
+                    <option value="title_asc_rating_desc">Title ↑, Rating ↓</option>
+                    <option value="title_desc_rating_asc">Title ↓, Rating ↑</option>
+                    <option value="title_desc_rating_desc">Title ↓, Rating ↓</option>
+                    <option value="rating_asc_title_asc">Rating ↑, Title ↑</option>
+                    <option value="rating_asc_title_desc">Rating ↑, Title ↓</option>
+                    <option value="rating_desc_title_asc">Rating ↓, Title ↑</option>
+                    <option value="rating_desc_title_desc">Rating ↓, Title ↓</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Update button -->
+        <div class="col-md-1.5">
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <button id="update_sorting" class="btn btn-primary form-control">Update</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
 <!-- Id "movie_table" is useful for jQuery to find the html element with id, class here is mapping to Bootstrap defined class CSS -->
 <table id=movie_table class="table table-striped">
     <!-- Create a table header -->
@@ -58,6 +105,29 @@
     <!-- Again, id "movie_table_body" is useful for jQuery to find this html element -->
     <tbody id=movie_table_body></tbody>
 </table>
+
+<!-- Previous/next page buttons -->
+<div class="container">
+    <div>
+        <div class="col-md-12">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" id="prev-page">
+                    <a class="page-link" href="#">
+                        <span>Previous</span>
+                    </a>
+                </li>
+                <li class="page-item disabled">
+                    <span class="page-link" id="current-page">1</span>
+                </li>
+                <li class="page-item" id="next-page">
+                    <a class="page-link" href="#">
+                        <span>Next</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
 
 <!-- Load jQuery and Bootstrap JS -->
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>

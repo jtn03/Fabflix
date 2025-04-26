@@ -46,7 +46,7 @@ public class MovieListServlet extends HttpServlet {
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();
 
-        // Restore from session
+        // Restore movie list from session
         HttpSession session = request.getSession();
         if ("true".equals(request.getParameter("restore"))) {
             String cachedData = (String) session.getAttribute("lastMovieList");
@@ -66,6 +66,21 @@ public class MovieListServlet extends HttpServlet {
         String genre = request.getParameter("genre");
         String prefix = request.getParameter("prefix");
 
+        // Initial pagination parameters
+        int page = 1;
+        int limit = 10;
+        String sort = "title_asc_rating_asc";
+
+        // Check if on a different page, otherwise it's the initial (first) page
+        if (request.getParameter("page") != null) {
+            page = Integer.parseInt(request.getParameter("page"));
+        }
+        if (request.getParameter("limit") != null) {
+            limit = Integer.parseInt(request.getParameter("limit"));
+        }
+        if (request.getParameter("sort") != null) {
+            sort = request.getParameter("sort");
+        }
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
         try (Connection conn = dataSource.getConnection()) {
@@ -120,10 +135,45 @@ public class MovieListServlet extends HttpServlet {
 
             moviesQuery = moviesQuery + String.join(" ", conditions) + "GROUP BY m.id";
 
+            // For sorting, using ORDER BY
+            moviesQuery += " ORDER BY ";
+            switch (sort){
+                case "title_asc_rating_asc":
+                    moviesQuery += "m.title ASC, r.rating ASC";
+                    break;
+                case "title_asc_rating_desc":
+                    moviesQuery += "m.title ASC, r.rating DESC";
+                    break;
+                case "title_desc_rating_asc":
+                    moviesQuery += "m.title DESC, r.rating ASC";
+                    break;
+                case "title_desc_rating_desc":
+                    moviesQuery += "m.title DESC, r.rating DESC";
+                    break;
+                case "rating_asc_title_asc":
+                    moviesQuery += "r.rating ASC, m.title ASC";
+                    break;
+                case "rating_asc_title_desc":
+                    moviesQuery += "r.rating ASC, m.title DESC";
+                    break;
+                case "rating_desc_title_asc":
+                    moviesQuery += "r.rating DESC, m.title ASC";
+                    break;
+                case "rating_desc_title_desc":
+                    moviesQuery += "r.rating DESC, m.title DESC";
+                    break;
+            }
+
+            // LIMIT and OFFSET for page
+            int offset = (page - 1) * limit;
+            moviesQuery += " LIMIT ? OFFSET ?";
+
             PreparedStatement moviesStatement = conn.prepareStatement(moviesQuery);
             for (int i=0; i < parameters.size(); i++) {
                 moviesStatement.setString(i + 1, parameters.get(i));
             }
+            moviesStatement.setInt(parameters.size() + 1 , limit);
+            moviesStatement.setInt(parameters.size() + 2 , offset);
 
             // Perform the query
             ResultSet moviesRs = moviesStatement.executeQuery();
@@ -152,6 +202,7 @@ public class MovieListServlet extends HttpServlet {
                         "FROM genres g, genres_in_movies gim " +
                         "WHERE g.id=gim.genreId " +
                         "AND gim.movieId=? " +
+                        "ORDER BY g.name " + // Alphabetical order
                         "LIMIT 3";
                 PreparedStatement genresStatement = conn.prepareStatement(genresQuery);
                 genresStatement.setString(1, movie_id);
@@ -173,9 +224,11 @@ public class MovieListServlet extends HttpServlet {
 
                 // Get first 3 stars
                 String starsQuery = "SELECT s.id, s.name " +
-                        "FROM stars s, stars_in_movies sim " +
-                        "WHERE s.id=sim.starId " +
-                        "AND sim.movieId=? " +
+                        "FROM stars s, stars_in_movies sim, stars_in_movies sim2 " +
+                        "WHERE s.id=sim.starId AND sim.movieId=? " +
+                        "AND s.id=sim2.starId " +
+                        "GROUP BY s.id, s.name " +
+                        "ORDER BY COUNT(sim2.movieId) DESC, s.name ASC " + // Order by movie played, then alphabetical
                         "LIMIT 3";
                 PreparedStatement starsStatement = conn.prepareStatement(starsQuery);
                 starsStatement.setString(1, movie_id);
@@ -200,14 +253,24 @@ public class MovieListServlet extends HttpServlet {
             moviesRs.close();
             moviesStatement.close();
 
+            // Page info
+            JsonObject pageInfoJsonObject = new JsonObject();
+            pageInfoJsonObject.addProperty("page", page);
+            pageInfoJsonObject.addProperty("limit", limit);
+            pageInfoJsonObject.addProperty("sort", sort);
+
+            JsonObject responseJsonObject = new JsonObject();
+            responseJsonObject.add("movies", jsonArray);
+            responseJsonObject.add("page_info", pageInfoJsonObject);
+
             // Set session
-            session.setAttribute("lastMovieList", jsonArray.toString());
+            session.setAttribute("lastMovieList", responseJsonObject.toString());
 
             // Log to localhost log
             request.getServletContext().log("getting " + jsonArray.size() + " results");
 
             // Write JSON string to output
-            out.write(jsonArray.toString());
+            out.write(responseJsonObject.toString());
             // Set response status to 200 (OK)
             response.setStatus(200);
 
