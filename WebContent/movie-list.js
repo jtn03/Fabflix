@@ -50,7 +50,15 @@ function handleMovieListResult(resultData) {
             "</th>";
         rowHTML += "<th>" + resultData[i]["movie_year"] + "</th>";
         rowHTML += "<th>" + resultData[i]["movie_director"] + "</th>";
-        rowHTML += "<th>" + resultData[i]["first3_genres"].join(", ") + "</th>";
+        // rowHTML += "<th>" + resultData[i]["first3_genres"].join(", ") + "</th>";
+        let genreList = resultData[i]["first3_genres"];
+        rowHTML +=
+            "<th>" +
+            genreList.map((genre) => {
+                return '<a href="movie-list.html?genre=' + genre["genre_id"] + '">'
+                    + genre["genre_name"] + '</a>';
+            }).join(", ");
+        rowHTML += "</th>";
 
         let starList = resultData[i]["first3_stars"];
         rowHTML +=
