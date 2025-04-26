@@ -35,6 +35,19 @@ public class PaymentPageServlet extends HttpServlet {
     /**
      * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
      */
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        PrintWriter out = response.getWriter();
+        JsonObject jsonObject = new JsonObject();
+        HttpSession session = request.getSession();
+        ShoppingCart cart = (ShoppingCart) session.getAttribute("cart");
+        if (cart == null) {
+            cart = new ShoppingCart();
+            session.setAttribute("cart", cart);
+        }
+        jsonObject.addProperty("total_price", cart.getTotalPrice());
+        out.write(jsonObject.toString());
+    }
+
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();
@@ -78,6 +91,7 @@ public class PaymentPageServlet extends HttpServlet {
 
                     checkStatement.close();
                 }
+
                 if (cart != null) {
                     cart.emptyCart();
                 }

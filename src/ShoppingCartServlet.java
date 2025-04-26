@@ -132,7 +132,6 @@ public class ShoppingCartServlet extends HttpServlet {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         }
 
-        System.out.println("action " + action);
         if (action.equals("update") || action.equals("remove")) {
 
             response.setContentType("application/json");
