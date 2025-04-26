@@ -53,55 +53,94 @@ public class SingleMovieServlet extends HttpServlet {
             // Get a connection from dataSource
 
             // Construct a query with parameter represented by "?"
-            String query = "SELECT m.*, r.rating," +
-                    "GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') AS genres, " +
-                    "GROUP_CONCAT(DISTINCT CONCAT(s.id, ':', s.name) SEPARATOR ', ') AS stars " +
-                    "FROM movies AS m " +
-                    "JOIN ratings AS r ON m.id = r.movieId " +
-                    "JOIN genres_in_movies AS gim ON m.id = gim.movieID " +
-                    "JOIN genres AS g ON gim.genreID = g.id " +
-                    "JOIN stars_in_movies AS sim ON m.id = sim.movieID " +
-                    "JOIN stars AS s ON sim.starId = s.id " +
-                    "WHERE m.id = ? ";
+            String movieQuery = "SELECT m.*, r.rating " +
+                    "FROM movies m, ratings r " +
+                    "WHERE m.id = ? AND m.id = r.movieId";
 
             // Declare our statement
-            PreparedStatement statement = conn.prepareStatement(query);
+            PreparedStatement movieStatement = conn.prepareStatement(movieQuery);
 
             // Set the parameter represented by "?" in the query to the id we get from url,
             // num 1 indicates the first "?" in the query
-            statement.setString(1, id);
+            movieStatement.setString(1, id);
 
             // Perform the query
-            ResultSet rs = statement.executeQuery();
+            ResultSet movieRs = movieStatement.executeQuery();
 
             JsonArray jsonArray = new JsonArray();
 
             // Iterate through each row of rs
-            while (rs.next()) {
+            while (movieRs.next()) {
 
-                String movieId = rs.getString("id");
-                String movieTitle = rs.getString("title");
-                String movieYear = rs.getString("year");
-                String movieDirector = rs.getString("director");
-                String movieRating = rs.getString("rating");
-                String movieGenres = rs.getString("genres");
-                String movieStars = rs.getString("stars");
+                // Get movie info
+                String movieId = movieRs.getString("id");
+                String movieTitle = movieRs.getString("title");
+                String movieYear = movieRs.getString("year");
+                String movieDirector = movieRs.getString("director");
+                String movieRating = movieRs.getString("rating");
 
-                // Create a JsonObject based on the data we retrieve from rs
-
+                // Create a JsonObject based on the data we retrieve from movieRs
                 JsonObject jsonObject = new JsonObject();
                 jsonObject.addProperty("movie_id", movieId);
                 jsonObject.addProperty("movie_title", movieTitle);
                 jsonObject.addProperty("movie_year", movieYear);
                 jsonObject.addProperty("movie_director", movieDirector);
                 jsonObject.addProperty("movie_rating", movieRating);
-                jsonObject.addProperty("movie_genres", movieGenres);
-                jsonObject.addProperty("movie_stars", movieStars);
+
+
+                // Get all genres
+                String genresQuery = "SELECT g.id, g.name " +
+                        "FROM genres g, genres_in_movies gim " +
+                        "WHERE g.id=gim.genreId " +
+                        "AND gim.movieId=? " +
+                        "ORDER BY g.name"; // Alphabetical order
+                PreparedStatement genresStatement = conn.prepareStatement(genresQuery);
+                genresStatement.setString(1, movieId);
+                ResultSet genresRs = genresStatement.executeQuery();
+
+                JsonArray genresArray = new JsonArray();
+                while (genresRs.next()) {
+                    String genreId = genresRs.getString("id");
+                    String genreName = genresRs.getString("name");
+
+                    JsonObject genreJsonObject = new JsonObject();
+                    genreJsonObject.addProperty("genre_id", genreId);
+                    genreJsonObject.addProperty("genre_name", genreName);
+                    genresArray.add(genreJsonObject);
+                }
+                genresRs.close();
+                genresStatement.close();
+                jsonObject.add("genres", genresArray);
+
+                // Get all stars
+                String starsQuery = "SELECT s.id, s.name " +
+                        "FROM stars s, stars_in_movies sim, stars_in_movies sim2 " +
+                        "WHERE s.id=sim.starId AND sim.movieId=? " +
+                        "AND s.id=sim2.starId " +
+                        "GROUP BY s.id, s.name " +
+                        "ORDER BY COUNT(sim2.movieId) DESC, s.name ASC"; // Order by movie played, then alphabetical
+                PreparedStatement starsStatement = conn.prepareStatement(starsQuery);
+                starsStatement.setString(1, movieId);
+                ResultSet starsRs = starsStatement.executeQuery();
+
+                JsonArray starsArray = new JsonArray();
+                while (starsRs.next()) {
+                    JsonObject starsJsonObject = new JsonObject();
+                    String starId = starsRs.getString("id");
+                    String starName = starsRs.getString("name");
+
+                    starsJsonObject.addProperty("star_id", starId);
+                    starsJsonObject.addProperty("star_name", starName);
+                    starsArray.add(starsJsonObject);
+                }
+                starsRs.close();
+                starsStatement.close();
+                jsonObject.add("stars", starsArray);
 
                 jsonArray.add(jsonObject);
             }
-            rs.close();
-            statement.close();
+            movieRs.close();
+            movieStatement.close();
 
             // Write JSON string to output
             out.write(jsonArray.toString());
