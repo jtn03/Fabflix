@@ -14,6 +14,11 @@ function handleCheckoutResult(resultDataString) {
     }
 }
 
+function handleResult(resultData) {
+    let totalPriceInfoElement = jQuery("#total_price_info");
+    totalPriceInfoElement.append("Total Price: " + "$" + resultData["total_price"] + ".00");
+}
+
 /**
  * Submit the form content with POST method
  * @param formSubmitEvent
@@ -36,5 +41,12 @@ function submitCheckoutForm(formSubmitEvent) {
 }
 
 // Bind the submit action of the form to a handler function
+jQuery.ajax({
+    dataType: "json",  // Setting return data type
+    method: "GET",// Setting request method
+    url: "api/payment-page",
+    success: (resultData) => handleResult(resultData) // Setting callback function to handle data returned successfully by the SingleStarServlet
+});
+
 checkout_form.submit(submitCheckoutForm);
 
