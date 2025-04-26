@@ -65,14 +65,16 @@ public class PaymentPageServlet extends HttpServlet {
                 ShoppingCart cart = (ShoppingCart) session.getAttribute("cart");
 
                 for (int i=0; i<cart.getCount(); i++) {
+
                     String checkQuery = "INSERT INTO sales (customerId, movieID, saleDate) VALUES (?, ?, ?)";
                     PreparedStatement checkStatement = conn.prepareStatement(checkQuery);
                     checkStatement.setString(1, checkoutRs.getString("id"));
                     checkStatement.setString(2, cart.getMovie(i).getId());
                     checkStatement.setString(3, LocalDate.now().toString());
 
-                    checkStatement.executeUpdate();
-
+                    for (int j=0; j<cart.getMovie(i).getQuantity(); j++) {
+                        checkStatement.executeUpdate();
+                    }
 
                     checkStatement.close();
                 }

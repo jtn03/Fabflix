@@ -20,10 +20,17 @@
     <title>Movie List</title>
 </head>
 <body>
-<button onclick="window.location.href='main-page.html'">Back to Main Page</button>
-<form id="searchForm" action="form" method="GET" class="container my-3">
+
+<div class="d-flex justify-content-start mb-3" style="padding: 20px 0 0 30px;">
+        <button class="btn btn-light" onclick="window.location.href='main-page.html'" style="background-color: #FFD1DC;">Back to Main Page</button>
+<div style="padding: 0 0 0 1100px;">
+        <button class="btn btn-light" onclick="window.location.href = 'shopping-cart.html'" style="background-color: #FFD1DC;">Checkout</button>
+</div>
+</div>
+
+<form id="searchForm" action="form" method="GET" style="padding: 0 0 0 30px;">
     <div class="row align-items-center">
-        <div class="col-md-2">
+        <div class="col-md-3">
             <input type="text" id="searchTitle" class="form-control" placeholder="Title">
         </div>
         <div class="col-md-2">
@@ -32,18 +39,17 @@
         <div class="col-md-2">
             <input type="text" id="searchDirector" class="form-control" placeholder="Director">
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <input type="text" id="searchStar" class="form-control" placeholder="Star">
         </div>
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-primary w-100">Search</button>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-light w-100" style="background-color: #FFD1DC;">Search</button>
         </div>
     </div>
 </form>
 
-
 <!-- Pagination and sorting -->
-<div class="container my-3">
+<div style="padding: 10px 0 0 30px;">
     <div class="row">
 
         <!-- Movies list per page -->
@@ -80,7 +86,7 @@
         <div class="col-md-1.5">
             <div class="form-group">
                 <label>&nbsp;</label>
-                <button id="update_sorting" class="btn btn-primary form-control">Update</button>
+                <button id="update_sorting" class="btn btn-light form-control" style="background-color: #FFD1DC;">Update</button>
             </div>
         </div>
 
@@ -99,6 +105,7 @@
         <th>Genres</th>
         <th>Stars</th>
         <th>Rating</th>
+        <th>Add to Cart</th>
     </tr>
     </thead>
     <!-- Table body is left empty here, will be populated with the data retrieved with movie-list.js -->
