@@ -63,6 +63,8 @@ public class MovieListServlet extends HttpServlet {
         String year = request.getParameter("year");
         String director = request.getParameter("director");
         String star = request.getParameter("star");
+        String genre = request.getParameter("genre");
+        String prefix = request.getParameter("prefix");
 
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
@@ -99,6 +101,21 @@ public class MovieListServlet extends HttpServlet {
             if (star != null && !star.trim().isEmpty()) {
                 conditions.add("AND s.name LIKE ?");
                 parameters.add("%" + star.trim() + "%");
+            }
+
+            if (genre != null && !genre.trim().isEmpty()) {
+                conditions.add("AND g.id = ?");
+                parameters.add(genre.trim());
+            }
+
+            if (prefix != null && !prefix.trim().isEmpty()) {
+                if (prefix.equals("*")) {
+                    conditions.add("AND m.title REGEXP '^[^a-zA-Z0-9]'");
+                }
+                else {
+                    conditions.add("AND m.title LIKE ?");
+                    parameters.add(prefix.trim() + "%");
+                }
             }
 
             moviesQuery = moviesQuery + String.join(" ", conditions) + "GROUP BY m.id";
