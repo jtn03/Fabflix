@@ -2,7 +2,9 @@
 
 function handleShoppingCartResult(resultData) {
     let cartTableBodyElement = jQuery("#cart_table_body");
+
     cartTableBodyElement.empty()
+    let totalpricecount = 0;
     for (let i=0; i < resultData.length; i++) {
         let rowHTML = "";
         rowHTML += "<tr>";
@@ -17,7 +19,11 @@ function handleShoppingCartResult(resultData) {
         rowHTML += "</tr>";
 
         cartTableBodyElement.append(rowHTML);
+        totalpricecount += (resultData[i]["movie_price"] * resultData[i]["movie_quantity"]);
     }
+
+    let totalPriceElement = jQuery("#total_price");
+    totalPriceElement.append("<p>Total Price: " + "$" + totalpricecount + ".00");
 }
 
 function updateButton(id, quantity) {

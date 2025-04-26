@@ -96,7 +96,7 @@ public class ShoppingCartServlet extends HttpServlet {
                     String movieTitle = rs.getString("title");
 
 
-                    cart.addMovie(new Movie(movieId, movieTitle, 1, (int)(Math.random() * (50 - 20 + 1)) + 20));
+                    cart.addMovie(new Movie(movieId, movieTitle, 1, 20));
 
 
                     rs.close();

@@ -2,7 +2,6 @@ import java.util.ArrayList;
 
 public class ShoppingCart {
     private ArrayList<Movie> cart;
-    private int count;
 
     public ShoppingCart() {
         cart = new ArrayList<>();
@@ -51,6 +50,10 @@ public class ShoppingCart {
             }
         }
         return null;
+    }
+
+    public void emptyCart() {
+        cart.clear();
     }
 
 }
