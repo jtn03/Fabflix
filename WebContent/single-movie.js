@@ -44,27 +44,23 @@ function handleResult(resultData) {
     // find the empty h3 body by id "movie_info"
     let movieInfoElement = jQuery("#movie_info");
 
-    let starsStr = resultData[0]["movie_stars"];
-    let starsArray = starsStr.split(", ");
-    let starsLinks = starsArray.map((star) => {
-        let [star_id, star_name] = star.split(":")
-        return '<a href="single-star.html?id=' + star_id + '">' + star_name + '</a>';
-    });
+    // Concatenate the html tags with resultData jsonObject
+    let genresList = resultData[0]["genres"].map((genre) => {
+            return '<a href="movie-list.html?genre=' + genre["genre_id"] + '">'
+                + genre["genre_name"] + '</a>';
+        }).join(", ");
 
-    let genresStr = resultData[0]["movie_genres"];
-    let genresArray = genresStr.split(", ");
-    genresArray.sort();
-    let genresLinks = genresArray.map((genre) => {
-        let [genre_id, genre_name] = genre.split(":")
-        return '<a href="single-'
-    });
+    let starsList = resultData[0]["stars"].map((star) => {
+            return '<a href="single-star.html?id=' + star["star_id"] + '">'
+                + star["star_name"] + '</a>';
+        }).join(", ");
 
     // append two html <p> created to the h3 body, which will refresh the page
     movieInfoElement.append("<p>Title: " + resultData[0]["movie_title"] + "</p>" +
         "<p>Year: " + resultData[0]["movie_year"] + "</p>" +
         "<p>Director: " + resultData[0]["movie_director"] + "</p>" +
-        "<p>Genres: " + resultData[0]["movie_genres"] + "</p>" +
-        "<p>Stars: " + starsLinks.join(", ") + "</p>" +
+        "<p>Genres: " + genresList + "</p>" +
+        "<p>Stars: " + starsList + "</p>" +
         "<p>Rating: " + resultData[0]["movie_rating"] + "</p>");
 }
 
