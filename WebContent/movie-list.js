@@ -103,6 +103,7 @@ function handleMovieListResult(resultData) {
         rowHTML += "</th>";
 
         rowHTML += "<th>" + movies[i]["rating"] + "</th>";
+        rowHTML += "<th>" + `<button class="btn btn-dark" onclick="addButton('${movies[i]["movie_id"]}')" style="background-color: #FC8EAC;">Add</button>` + "</th>";
         rowHTML += "</tr>";
 
         // Append the row created to the table body, which will refresh the page
@@ -130,6 +131,19 @@ function updatePaginationButtons(isLastPage) {
     } else {
         $("#next-page").removeClass("disabled");
     }
+}
+
+function addButton(movieId) {
+    jQuery.ajax({
+        method: "POST",
+        url: "api/shopping-cart",
+        data: {
+            action: "add",
+            movieId: movieId,
+            movieQuantity: 0
+        },
+        success: () => alert("Add to cart was successful!")
+    });
 }
 
 // Function to fetch movies with current parameters

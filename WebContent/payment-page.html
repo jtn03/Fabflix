@@ -13,31 +13,36 @@
   <title>Payment Page</title>
 </head>
 <body>
+
+<div class="d-flex justify-content-start mb-3" style="padding: 20px 30px 0 0;">
+  <button class="btn btn-primary" onclick="window.location.href='main-page.html'">Back to Main Page</button>
+</div>
+
 <h1 style="text-align: center;">Payment Page</h1>
 <!-- Set the method to POST to avoid showing the username/password in the URL
      The default action is disabled to allow your own implementation. -->
 <form id="checkout_form" method="post" action="#" style="text-align: center;">
   <label><b>First Name</b></label>
   <label>
-    <input name="firstname" placeholder="Enter First Name" type="text">
+    <input name="firstname" placeholder="Enter First Name" type="text" class="form-control">
   </label>
   <br>
   <label><b>Last Name</b></label>
   <label>
-    <input name="lastname" placeholder="Enter Last Name" type="text" >
+    <input name="lastname" placeholder="Enter Last Name" type="text" class="form-control">
   </label>
   <br>
   <label><b>Credit Card Number</b></label>
   <label>
-    <input name="creditcardnumber" placeholder="Enter Credit Card Number" type="password" >
+    <input name="creditcardnumber" placeholder="Enter Credit Card Number" type="password" class="form-control">
   </label>
   <br>
   <label><b>Expiration Date</b></label>
   <label>
-    <input name="expirationdate" type="date">
+    <input name="expirationdate" type="date" class="form-control">
   </label>
   <br>
-  <input type="submit" value="Checkout">
+  <input type="submit" value="Checkout" class="btn btn-light" style="background-color: #FFD1DC;">
 </form>
 
 <div style="text-align: center;">
