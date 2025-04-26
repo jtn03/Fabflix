@@ -8,12 +8,13 @@ function handleShoppingCartResult(resultData) {
     for (let i=0; i < resultData.length; i++) {
         let rowHTML = "";
         rowHTML += "<tr>";
-        rowHTML += "<td>" + resultData[i]["movie_title"] + "</td>"
-        rowHTML += "<td>" + "$" + resultData[i]["movie_price"] + ".00" + "</td>"
-        rowHTML += "<td>" + resultData[i]["movie_quantity"] + "</td>"
+        rowHTML += "<td>" + resultData[i]["movie_title"] + "</td>";
+        rowHTML += "<td>" + "$" + resultData[i]["movie_price"] + ".00" + "</td>";
+        rowHTML += "<td>" + `<button class="btn btn-outline-secondary me-1" onclick="updateButton('${resultData[i]["movie_id"]}', -1)">-</button>` +
+            " " + resultData[i]["movie_quantity"] + " " +
+            `<button class="btn btn-outline-secondary me-1" onclick="updateButton('${resultData[i]["movie_id"]}', 1)" >+</button>` +
+            "</td>";
         rowHTML += "<td>" +
-            `<button class="btn btn-sm btn-success me-1" onclick="updateButton('${resultData[i]["movie_id"]}', 1)">+</button>` +
-            `<button class="btn btn-sm btn-warning me-1" onclick="updateButton('${resultData[i]["movie_id"]}', -1)">-</button>` +
             `<button class="btn btn-sm btn-danger" onclick="deleteButton('${resultData[i]["movie_id"]}')">Delete</button>` +
         "</td>";
         rowHTML += "</tr>";
