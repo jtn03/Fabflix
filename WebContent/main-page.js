@@ -48,12 +48,65 @@ jQuery("#searchForm").submit(function (event) {
     // Make the API request with search parameters
 });
 
-// Make the initial request to load the movie list
-/*
+/**
+ * Handles the data returned by the API, read the jsonObject and populate data into html elements
+ * @param resultData jsonObject
+ */
+
+function handleResult(resultData) {
+    console.log("handleResult: populating genres from resultData and titles");
+
+    // Populate the genre container
+    // Find the empty container body by id "genre_list"
+    let genreListBodyElement = jQuery("#genre_list");
+    for (let i=0; i < resultData.length; i++) {
+        let genreId = resultData[i]["genre_id"]
+        let genreName = resultData[i]["genre_name"]
+
+        let genreListElement = jQuery("<a>")
+            .attr("href", "movie-list.html?genre=" + genreId)
+            .attr("class", "text-primary m-2")
+            .text(genreName);
+        genreListBodyElement.append(genreListElement);
+    }
+
+
+    // Populate the title container
+    let titleListBodyElement = jQuery("#title_list");
+
+    // Alphabet prefix
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (let i=0; i < alphabet.length; i++) {
+        let letter = alphabet.charAt(i)
+
+        let titleListAlphaElement = jQuery("<a>")
+            .attr("href", "movie-list.html?prefix=" + letter)
+            .attr("class", "text-primary m-2")
+            .text(letter);
+        titleListBodyElement.append(titleListAlphaElement);
+    }
+
+    // Number prefix
+    for (let i=0; i <= 9; i++) {
+        let titleListNumElement = jQuery("<a>")
+            .attr("href", "movie-list.html?prefix=" + i)
+            .attr("class", "text-primary m-2")
+            .text(i.toString());
+        titleListBodyElement.append(titleListNumElement);
+    }
+
+    // "*" prefix
+    titleListBodyElement.append(jQuery("<a>")
+            .attr("href", "movie-list.html?prefix=*")
+            .attr("class", "text-primary m-2")
+            .text("*"));
+}
+
+// Make the initial request to load the genres
+
 jQuery.ajax({
     dataType: "json",  // Setting return data type
     method: "GET",  // Setting request method
-    url: "api/main-page",  // Request URL for all movies
+    url: "api/main-page",  // Request URL for main page
     success: (resultData) => handleResult(resultData),  // Callback function to handle data
 });
- */
