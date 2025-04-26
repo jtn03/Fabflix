@@ -84,7 +84,8 @@ public class SingleStarServlet extends HttpServlet {
                 // Get associated movies
                 String moviesQuery = "SELECT * " +
                         "FROM movies m, stars_in_movies sim " +
-                        "WHERE m.id=sim.movieId AND sim.starId=? ";
+                        "WHERE m.id=sim.movieId AND sim.starId=? " +
+                        "ORDER BY m.year DESC";
                 PreparedStatement moviesStatement = conn.prepareStatement(moviesQuery);
                 moviesStatement.setString(1, id);
                 ResultSet moviesRs = moviesStatement.executeQuery();

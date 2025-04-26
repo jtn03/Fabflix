@@ -148,7 +148,7 @@ public class MovieListServlet extends HttpServlet {
                 jsonObject.addProperty("rating", rating);
 
                 // Get first 3 genres
-                String genresQuery = "SELECT g.name " +
+                String genresQuery = "SELECT g.id, g.name " +
                         "FROM genres g, genres_in_movies gim " +
                         "WHERE g.id=gim.genreId " +
                         "AND gim.movieId=? " +
@@ -159,8 +159,13 @@ public class MovieListServlet extends HttpServlet {
 
                 JsonArray genresArray = new JsonArray();
                 while (genresRs.next()) {
+                    String genre_id = genresRs.getString("id");
                     String genre_name = genresRs.getString("name");
-                    genresArray.add(genre_name);
+
+                    JsonObject genreJsonObject = new JsonObject();
+                    genreJsonObject.addProperty("genre_id", genre_id);
+                    genreJsonObject.addProperty("genre_name", genre_name);
+                    genresArray.add(genreJsonObject);
                 }
                 genresRs.close();
                 genresStatement.close();
@@ -180,8 +185,9 @@ public class MovieListServlet extends HttpServlet {
                 while (starsRs.next()) {
                     JsonObject starsJsonObject = new JsonObject();
                     String star_id = starsRs.getString("id");
-                    starsJsonObject.addProperty("star_id", star_id);
                     String star_name = starsRs.getString("name");
+
+                    starsJsonObject.addProperty("star_id", star_id);
                     starsJsonObject.addProperty("star_name", star_name);
                     starsArray.add(starsJsonObject);
                 }
