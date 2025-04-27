@@ -8,4 +8,4 @@ https://youtu.be/smUhRIVc9-g
 - Anna He: Main Page searching (servlet, html, .js), Movie List searching (servlet, html, .js), Movie List caching (servlet, html.js), Single Star/Movie Jump Functionality (html, .js), Shopping Cart Page (servlet, html, .js), Payment Page (servlet, html, .js)
 
 ## Substring Matching Design
-We utilized "LIKE" in MovieListServlet.java for movie title, director, and star. For example: "AND m.title LIKE ?"
+We utilized "LIKE" in MovieListServlet.java for movie title, director, and star. The substring can be anywhere in the string (beginning, middle, end). For example: "AND m.title LIKE %term%". 
