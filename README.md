@@ -6,3 +6,6 @@ https://youtu.be/smUhRIVc9-g
 ## Contributions
 - Jaylene Nguyen: Login Page (servlet, html, .js), Main Page browsing (servlet, html, .js), Movie List sorting (servlet, html, .js), Movie List pagination (servlet, html, .js), Single Star extension (servlet, html, .js), Single Movie extension (servlet, html, .js)
 - Anna He: Main Page searching (servlet, html, .js), Movie List searching (servlet, html, .js), Movie List caching (servlet, html.js), Single Star/Movie Jump Functionality (html, .js), Shopping Cart Page (servlet, html, .js), Payment Page (servlet, html, .js)
+
+## Substring Matching Design
+We utilized "LIKE" in MovieListServlet.java for movie title, director, and star. For example: "AND m.title LIKE ?"
