@@ -1,8 +1,8 @@
 ## 2025-spring-cs-122b-gas
 
 ## Demo Link
-https://youtu.be/bHf9tTMnezI
+https://youtu.be/smUhRIVc9-g
 
 ## Contributions
-- Jaylene Nguyen: Movie List page (servlet, html, .js), Single Movie page (servlet, .js), Demo video
-- Anna He: Single Star page ((servlet, html, .js), Single Movie page (servlet, html, .js), Database creation
+- Jaylene Nguyen: Login Page (servlet, html, .js), Main Page browsing (servlet, html, .js), Movie List sorting (servlet, html, .js), Movie List pagination (servlet, html, .js), Single Star extension (servlet, html, .js), Single Movie extension (servlet, html, .js)
+- Anna He: Main Page searching (servlet, html, .js), Movie List searching (servlet, html, .js), Movie List caching (servlet, html.js), Single Star/Movie Jump Functionality (html, .js), Shopping Cart Page (servlet, html, .js), Payment Page (servlet, html, .js)
