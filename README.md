@@ -30,4 +30,5 @@ LoginServlet, MainPageServlet, PaymentPageServlet, MovieListServlet, ShoppingCar
 - 20736 stars not found
 
 ## XML Parsing Optimization Strategies
-Naive Approach Time -> 2:57
+Naive Approach -> 2:57
+Strategy #1: Threading -> 2:10
