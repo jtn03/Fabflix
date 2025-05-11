@@ -4,6 +4,10 @@
 https://youtu.be/smUhRIVc9-g
 
 ## Contributions
+Project 3:
+- Jaylene Nguyen: adding reCAPTCHA, adding HTTPS, Employee Dashboard, Demo video
+- Anna He: using PreparedStatement, using Encrypted Password, XML parsing
+
 Project 2:
 - Jaylene Nguyen: Login Page (servlet, html, .js), Main Page browsing (servlet, html, .js), Movie List sorting (servlet, html, .js), Movie List pagination (servlet, html, .js), Single Star extension (servlet, html, .js), Single Movie extension (servlet, html, .js)
 - Anna He: Main Page searching (servlet, html, .js), Movie List searching (servlet, html, .js), Movie List caching (servlet, html.js), Shopping Cart Page (servlet, html, .js), Payment Page (servlet, html, .js), Demo video
@@ -30,4 +34,11 @@ LoginServlet, MainPageServlet, PaymentPageServlet, MovieListServlet, ShoppingCar
 - 20736 stars not found
 
 ## XML Parsing Optimization Strategies
-Naive Approach Time -> 2:57
+- Naive Approach -> 2:57
+With the naive approach of just parsing each XML file, checking to see if they are duplicates, and inserting into the database one after another, the time comes out to 2 minutes and 57 seconds.
+
+- Strategy #1: Threading -> 2:10
+With adding the strategy of threading, we were able to parse the main and actor XML files at the same time. This method cut our running time by 47 seconds for a total of 2 minutes and 10 seconds!
+
+- Strategy #2: Batch inserts -> 1:57
+We noticed that the actor XML file took longer than the main XML file, so we wanted to reduce the running time of that thread. With adding the strategy of batch inserts, we were able to make the actors XML file parse faster, cutting the overall running time to 1 minute and 57 seconds!
