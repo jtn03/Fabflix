@@ -38,11 +38,28 @@ public class LoginServlet extends HttpServlet {
 
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();
+        JsonObject responseJsonObject = new JsonObject();
 
+        // Get reCAPTCHA response
+        String gRecaptchaResponse = request.getParameter("g-recaptcha-response");
+        System.out.println("gRecaptchaResponse=" + gRecaptchaResponse);
+
+        // Verify reCAPTCHA
+        try {
+            RecaptchaVerifyUtils.verify(gRecaptchaResponse);
+        } catch (Exception e) {
+            responseJsonObject.addProperty("status", "fail");
+            request.getServletContext().log(e.getMessage());
+            responseJsonObject.addProperty("message", "reCAPTCHA Verification Error: Please do reCAPTCHA.");
+
+            out.write(responseJsonObject.toString());
+            out.close();
+            return;
+        }
+
+        // Login
         String username = request.getParameter("username");
         String password = request.getParameter("password");
-
-        JsonObject responseJsonObject = new JsonObject();
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
         try (Connection conn = dataSource.getConnection()) {
@@ -63,7 +80,7 @@ public class LoginServlet extends HttpServlet {
                 success = new StrongPasswordEncryptor().checkPassword(password, encryptedPassword);
 
                 if (success) {
-                    request.getSession().setAttribute("user", new User(username));
+                    request.getSession().setAttribute("user", new User(username, "customer"));
                     responseJsonObject.addProperty("status", "success");
                     responseJsonObject.addProperty("message", "success");
                 } else {
