@@ -14,3 +14,20 @@ Project 1:
 
 ## Substring Matching Design
 We utilized "LIKE" in MovieListServlet.java for movie title, director, and star. The substring can be anywhere in the string (beginning, middle, end). For example: "AND m.title LIKE %term%". 
+
+## PreparedStatement File Usages
+LoginServlet, MainPageServlet, PaymentPageServlet, MovieListServlet, ShoppingCartServlet, SingleMovieServlet, SingleStarServlet, SAXParserActors, SAXParserCasts, SAXParserMains
+
+## XML Parsing Inconsistency Data Report
+- Inserted 5983 stars
+- 880 duplicate stars
+- Inserted 8569 movies
+- 30 duplicate movies
+- 3516 inconsistent movies
+- Inserted 138 genres
+- Inserted 9612 genres_in_movies
+- Inserted 19616 stars_in_movies
+- 20736 stars not found
+
+## XML Parsing Optimization Strategies
+Naive Approach Time -> 2:57

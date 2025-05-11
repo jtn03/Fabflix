@@ -35,8 +35,6 @@ public class Movie {
         this.quantity += quantity;
     }
 
-    public int getTotalPrice() {
-        return price * quantity;
-    }
+    public int getTotalPrice() { return price * quantity; }
 }
 
