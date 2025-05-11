@@ -4,6 +4,10 @@
 https://youtu.be/smUhRIVc9-g
 
 ## Contributions
+Project 3:
+- Jaylene Nguyen: adding reCAPTCHA, adding HTTPS, Employee Dashboard, Stored Procedure, Demo video
+- Anna He: using PreparedStatement, using Encrypted Password, XML parsing
+
 Project 2:
 - Jaylene Nguyen: Login Page (servlet, html, .js), Main Page browsing (servlet, html, .js), Movie List sorting (servlet, html, .js), Movie List pagination (servlet, html, .js), Single Star extension (servlet, html, .js), Single Movie extension (servlet, html, .js)
 - Anna He: Main Page searching (servlet, html, .js), Movie List searching (servlet, html, .js), Movie List caching (servlet, html.js), Shopping Cart Page (servlet, html, .js), Payment Page (servlet, html, .js), Demo video
@@ -30,5 +34,5 @@ LoginServlet, MainPageServlet, PaymentPageServlet, MovieListServlet, ShoppingCar
 - 20736 stars not found
 
 ## XML Parsing Optimization Strategies
-Naive Approach -> 2:57
-Strategy #1: Threading -> 2:10
+- Naive Approach -> 2:57
+- Strategy #1: Threading -> 2:10
