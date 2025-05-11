@@ -5,7 +5,7 @@ https://youtu.be/smUhRIVc9-g
 
 ## Contributions
 Project 3:
-- Jaylene Nguyen: adding reCAPTCHA, adding HTTPS, Employee Dashboard, Stored Procedure, Demo video
+- Jaylene Nguyen: adding reCAPTCHA, adding HTTPS, Employee Dashboard, Demo video
 - Anna He: using PreparedStatement, using Encrypted Password, XML parsing
 
 Project 2:
