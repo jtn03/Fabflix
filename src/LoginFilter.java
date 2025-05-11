@@ -19,20 +19,31 @@ public class LoginFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
+        String requestURI = httpRequest.getRequestURI();
 
-        System.out.println("LoginFilter: " + httpRequest.getRequestURI());
+        System.out.println("LoginFilter: " + requestURI);
 
         // Check if this URL is allowed to access without logging in
-        if (this.isUrlAllowedWithoutLogin(httpRequest.getRequestURI())) {
+        if (this.isUrlAllowedWithoutLogin(requestURI)) {
             // Keep default action: pass along the filter chain
             chain.doFilter(request, response);
             return;
         }
 
         // Redirect to login page if the "user" attribute doesn't exist in session
-        if (httpRequest.getSession().getAttribute("user") == null) {
-            httpResponse.sendRedirect("login.html");
-        } else {
+        User user = (User) httpRequest.getSession().getAttribute("user");
+
+        if (user == null) {
+            if (httpRequest.getRequestURI().contains("_dashboard")) {
+                httpResponse.sendRedirect("_dashboard/login.html");
+            } else {
+                httpResponse.sendRedirect("login.html");
+            }
+        } else if (requestURI.contains("_dashboard") && !"employee".equals(user.getRole())) {
+                // Customer trying to access dashboard -> redirect to dashboard login
+                httpResponse.sendRedirect("login.html");
+
+            } else {
             chain.doFilter(request, response);
         }
     }
@@ -50,6 +61,9 @@ public class LoginFilter implements Filter {
         allowedURIs.add("login.html");
         allowedURIs.add("login.js");
         allowedURIs.add("api/login");
+        allowedURIs.add("_dashboard/login.html");
+        allowedURIs.add("_dashboard/login.js");
+        allowedURIs.add("api/_dashboard/login");
     }
 
     public void destroy() {

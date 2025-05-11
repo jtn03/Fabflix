@@ -80,7 +80,7 @@ public class LoginServlet extends HttpServlet {
                 success = new StrongPasswordEncryptor().checkPassword(password, encryptedPassword);
 
                 if (success) {
-                    request.getSession().setAttribute("user", new User(username));
+                    request.getSession().setAttribute("user", new User(username, "customer"));
                     responseJsonObject.addProperty("status", "success");
                     responseJsonObject.addProperty("message", "success");
                 } else {
