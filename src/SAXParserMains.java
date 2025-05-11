@@ -97,7 +97,7 @@ public class SAXParserMains extends DefaultHandler {
                     insertUpdateStatement.executeUpdate();
                     insertUpdateStatement.close();
 
-                    String insertRating = "INSERT INTO ratings (movieID, rating, numVotes) VALUES (?, ?, ?)";
+                    String insertRating = "INSERT INTO ratings (movieId, rating, numVotes) VALUES (?, ?, ?)";
                     PreparedStatement insertRatingStatement = conn.prepareStatement(insertRating);
                     insertRatingStatement.setString(1, film.getId());
                     insertRatingStatement.setFloat(2, Float.parseFloat("0"));
