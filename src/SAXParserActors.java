@@ -30,11 +30,14 @@ public class SAXParserActors extends DefaultHandler {
     //to maintain context
     private Actor tempEmp;
 
+    List<Actor> insertList;
+
     public SAXParserActors() {
         myActors = new ArrayList<>();
         duplicateCount = 0;
         actorCount = 0;
         noDuplicates = new HashMap<>();
+        insertList = new ArrayList<>();
     }
 
     public void runExample() {
@@ -104,28 +107,37 @@ public class SAXParserActors extends DefaultHandler {
                     duplicateCount++;
                 } else {
                     actorCount++;
-
-                    String insertUpdate = "INSERT INTO stars (id, name, birthYear) VALUES (?, ?, ?)";
-                    PreparedStatement insertUpdateStatement = conn.prepareStatement(insertUpdate);
-                    insertUpdateStatement.setString(1, currentid);
-                    insertUpdateStatement.setString(2, actor.getName());
-                    if (actor.getBirthYear() == null) {
-                        insertUpdateStatement.setNull(3, Types.INTEGER);
-                    } else {
-                        insertUpdateStatement.setInt(3, Integer.parseInt(actor.getBirthYear()));
-                    }
-
-                    noDuplicates.put(actor.getName(), currentid);
-                    tempcurrentid++;
-                    currentid = "nm" + Integer.toString(tempcurrentid);
-                    insertUpdateStatement.executeUpdate();
-                    insertUpdateStatement.close();
-
-
+                    insertList.add(actor);
                 }
                 checkStatement.close();
                 rs.close();
             }
+
+            int i=1;
+            String insertUpdate = "INSERT INTO stars (id, name, birthYear) VALUES (?, ?, ?)";
+            PreparedStatement insertUpdateStatement = conn.prepareStatement(insertUpdate);
+            for (Actor actor: insertList) {
+                insertUpdateStatement.setString(1, currentid);
+                insertUpdateStatement.setString(2, actor.getName());
+                if (actor.getBirthYear() == null) {
+                    insertUpdateStatement.setNull(3, Types.INTEGER);
+                } else {
+                    insertUpdateStatement.setInt(3, Integer.parseInt(actor.getBirthYear()));
+                }
+                insertUpdateStatement.addBatch();
+
+                noDuplicates.put(actor.getName(), currentid);
+                tempcurrentid++;
+                currentid = "nm" + Integer.toString(tempcurrentid);
+
+                if (i % 1000 == 0) {
+                    insertUpdateStatement.executeBatch();
+                    insertUpdateStatement.clearBatch();
+                }
+                i++;
+            }
+            insertUpdateStatement.executeBatch();
+            insertUpdateStatement.close();
 
         } catch (Exception e) {
             // Write error message JSON object to output
