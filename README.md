@@ -34,6 +34,7 @@ LoginServlet, MainPageServlet, PaymentPageServlet, MovieListServlet, ShoppingCar
 - 20736 stars not found
 
 ## XML Parsing Optimization Strategies
+Report is based off running the parser locally.
 - Naive Approach -> 2:57
 With the naive approach of just parsing each XML file, checking to see if they are duplicates, and inserting into the database one after another, the time comes out to 2 minutes and 57 seconds.
 
