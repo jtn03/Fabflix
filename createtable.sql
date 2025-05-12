@@ -19,7 +19,7 @@ CREATE TABLE stars(
 
 CREATE TABLE stars_in_movies(
 	starId VARCHAR(10) NOT NULL,
-	movieID VARCHAR(10) NOT NULL,
+	movieId VARCHAR(10) NOT NULL,
 	PRIMARY KEY (starId, movieId),
 	FOREIGN KEY (movieId) REFERENCES movies (id),  
 	FOREIGN KEY (starId) REFERENCES stars (id)
@@ -32,9 +32,9 @@ CREATE TABLE genres(
 );
 
 CREATE TABLE genres_in_movies(
-	genreID INTEGER NOT NULL,
-    movieID VARCHAR(10) NOT NULL,
-    PRIMARY KEY (genreID, movieId),
+	genreId INTEGER NOT NULL,
+    movieId VARCHAR(10) NOT NULL,
+    PRIMARY KEY (genreId, movieId),
 	FOREIGN KEY (movieId) REFERENCES movies (id),  
 	FOREIGN KEY (genreId) REFERENCES genres (id)
 );
@@ -62,17 +62,24 @@ CREATE TABLE customers(
 CREATE TABLE sales(
 	id INTEGER AUTO_INCREMENT,
     customerId INTEGER NOT NULL,
-    movieID VARCHAR(10) NOT NULL,
+    movieId VARCHAR(10) NOT NULL,
     saleDate DATE NOT NULL,
     PRIMARY KEY (id),
-    FOREIGN KEY (customerID) REFERENCES customers (id),  
-    FOREIGN KEY (movieID) REFERENCES movies (id)
+    FOREIGN KEY (customerId) REFERENCES customers (id),
+    FOREIGN KEY (movieId) REFERENCES movies (id)
 );
 
 CREATE TABLE ratings(
-	movieID VARCHAR(10) NOT NULL,
+	movieId VARCHAR(10) NOT NULL,
     rating FLOAT NOT NULL,
     numVotes INTEGER NOT NULL,
     PRIMARY KEY (movieId),
     FOREIGN KEY (movieId) REFERENCES movies(id)
+);
+
+CREATE TABLE employees(
+    email VARCHAR(50) NOT NULL,
+    password VARCHAR(20) NOT NULL,
+    fullname VARCHAR(100),
+    PRIMARY KEY (email)
 );
