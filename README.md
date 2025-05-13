@@ -22,6 +22,9 @@ We utilized "LIKE" in MovieListServlet.java for movie title, director, and star.
 ## PreparedStatement File Usages
 LoginServlet, MainPageServlet, PaymentPageServlet, MovieListServlet, ShoppingCartServlet, SingleMovieServlet, SingleStarServlet, SAXParserActors, SAXParserCasts, SAXParserMains
 
+## Parsing Conditions
+Filtering of the data was based off of many factors. For mains243.xml, we filtered out titles that were labeled "NKT", also if they were null or empty. We filtered out movies with years such as "19yy". We also filtered out movies with no directors or "Unknown" directors. For genres, we filtered out duplicate genres. We also filtered out movies that had no genres. For actors63.xml, we filtered out duplicate stars based on their stage name. For casts124.xml, we filtered out stars to be parsed in stars_in_movies if they do not appear in actors or movies.
+
 ## XML Parsing Inconsistency Data Report
 - Inserted 5983 stars
 - 880 duplicate stars
