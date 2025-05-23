@@ -2,5 +2,5 @@
 *.iml
 target/
 log.txt
-movie-data.sql.sql
+movie-data.sql
 .DS_Store
