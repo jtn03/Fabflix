@@ -4,6 +4,11 @@
 https://youtu.be/Eq9eGG3ma6E
 
 ## Contributions
+
+Project 4:
+- Jaylene Nguyen: Connection Pooling, Master/Slave, Load balancing
+- Anna He: Full-text Search, Autocomplete, Demo video
+
 Project 3:
 - Jaylene Nguyen: adding reCAPTCHA, adding HTTPS, Employee Dashboard, Demo video
 - Anna He: using PreparedStatement, using Encrypted Password, XML parsing
