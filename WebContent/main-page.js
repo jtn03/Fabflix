@@ -37,7 +37,6 @@ jQuery("#searchForm").submit(function (event) {
  */
 
 function handleResult(resultData) {
-    console.log("handleResult: populating genres from resultData and titles");
 
     // Populate the genre container
     // Find the empty container body by id "genre_list"
@@ -88,11 +87,16 @@ function handleResult(resultData) {
 function handleLookup(query, doneCallback) {
     console.log("autocomplete initiated")
 
-    // TODO: if you want to check past query results first, you can do it here
+    if (sessionStorage.getItem(query)) {
+        console.log("suggestion from frontend cache")
+        let cachedData = JSON.parse(sessionStorage.getItem(query));
+        handleLookupAjaxSuccess(cachedData, query, doneCallback);
+        return;
+    }
 
     // sending the HTTP GET request to the Java Servlet endpoint hero-suggestion
     // with the query data
-
+    console.log("suggestion from backend server")
     let urlParams = new URLSearchParams();
     urlParams.append("query", query);
 
@@ -111,10 +115,12 @@ function handleLookup(query, doneCallback) {
 }
 
 function handleLookupAjaxSuccess(data, query, doneCallback) {
-    console.log("lookup ajax successful")
     const jsonData = data
     console.log(jsonData)
     // TODO: if you want to cache the result into a global variable you can do it here
+    if (!sessionStorage.getItem(query)) {
+        sessionStorage.setItem(query, JSON.stringify(jsonData));
+    }
 
     // call the callback function provided by the autocomplete library
     // add "{suggestions: jsonData}" to satisfy the library response format according to
@@ -123,7 +129,6 @@ function handleLookupAjaxSuccess(data, query, doneCallback) {
 }
 
 function handleSelectSuggestion(suggestion) {
-    //console.log("you select " + suggestion["value"] + " with ID " + suggestion["data"])
     window.location.href = "single-movie.html?id=" + suggestion["data"]["movie_id"];
 }
 
@@ -155,6 +160,7 @@ $('#autocomplete').autocomplete({
     },
     // set delay time
     deferRequestBy: 300,
+    minChars: 3
     // there are some other parameters that you might want to use to satisfy all the requirements
     // TODO: add other parameters, such as minimum characters
 })
