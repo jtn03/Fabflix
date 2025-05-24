@@ -149,6 +149,8 @@ function addButton(movieId) {
 // Function to fetch movies with current parameters
 function fetchMovies() {
     // Get and prepare parameters
+    let fulltext = getParameterByName("fulltext");
+    let query = getParameterByName("query");
     let title = getParameterByName("title");
     let year = getParameterByName("year");
     let director = getParameterByName("director");
@@ -158,6 +160,12 @@ function fetchMovies() {
     let prefix = getParameterByName("prefix");
 
     let urlParams = new URLSearchParams();
+    if (fulltext) {
+        urlParams.append("fulltext", fulltext);
+    }
+    if (query) {
+        urlParams.append("query", query);
+    }
     if (title) {
         urlParams.append("title", title);
     }
