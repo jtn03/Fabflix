@@ -16,7 +16,7 @@
     6. Access the website via the tomcat manager: http://INSTANCE1_IP/manager/html
 - **Collaborations and Work Distribution:**
     - Jaylene Nguyen: JDBC connection pooling, MySQL master/slave replication, cluster/load balancer
-    - Anna He: Full-text search, autocomplete, demo video
+    - Anna He: Full-text search, Autocomplete UI/Search/Cache, Demo video
 
 ## Connection Pooling
 - *Include the filename/path of all code/configuration files in GitHub of using JDBC Connection Pooling.*
