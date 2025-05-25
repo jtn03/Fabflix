@@ -2,7 +2,7 @@
 
 ## General
 - **Names:** Jaylene Nguyen & Anna He
-- **Project 5 Video Demo Link:**
+- **Project 5 Video Demo Link:** https://www.youtube.com/watch?v=7hV3Gj8_yfo
 - **Instruction of deployment:**
     1. Set up master (instance 2) and slave (instance 3) instances along with main instance (instance 1.
     2. Start with the master instance.
