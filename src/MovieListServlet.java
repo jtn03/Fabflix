@@ -18,6 +18,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 
@@ -41,7 +42,6 @@ public class MovieListServlet extends HttpServlet {
      * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
      */
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-
         response.setContentType("application/json"); // Response mime type
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();
@@ -57,8 +57,9 @@ public class MovieListServlet extends HttpServlet {
                 return;
             }
         }
-
         // Get parameters from AJAX
+        String fulltext = request.getParameter("fulltext");
+        String query = request.getParameter("query");
         String title = request.getParameter("title");
         String year = request.getParameter("year");
         String director = request.getParameter("director");
@@ -101,6 +102,21 @@ public class MovieListServlet extends HttpServlet {
             List<String> conditions = new ArrayList<>();
             List<String> parameters = new ArrayList<>();
 
+
+            if (query != null) {
+                fulltext = query;
+            }
+            if (fulltext != null && !fulltext.trim().isEmpty()) {
+                conditions.add("AND MATCH(m.title) AGAINST (? IN BOOLEAN MODE)");
+
+                String[] tokens = fulltext.trim().toLowerCase().split("\\s+");
+                StringBuilder sqlInsert = new StringBuilder();
+                for (String token : tokens) {
+                    sqlInsert.append("+").append(token).append("* ").append(" "); // "+" requires the term, "*" = prefix
+                }
+                String booleanQuery = sqlInsert.toString().trim();
+                parameters.add(booleanQuery);
+            }
             if (title != null && !title.trim().isEmpty()) {
                 conditions.add("AND m.title LIKE ?");
                 parameters.add("%" + title.trim() + "%");
@@ -168,6 +184,7 @@ public class MovieListServlet extends HttpServlet {
             int offset = (page - 1) * limit;
             moviesQuery += " LIMIT ? OFFSET ?";
 
+
             PreparedStatement moviesStatement = conn.prepareStatement(moviesQuery);
             for (int i=0; i < parameters.size(); i++) {
                 moviesStatement.setString(i + 1, parameters.get(i));
@@ -179,6 +196,27 @@ public class MovieListServlet extends HttpServlet {
             ResultSet moviesRs = moviesStatement.executeQuery();
 
             JsonArray jsonArray = new JsonArray();
+
+            if (query != null) {
+                while (moviesRs.next()) {
+                    String movie_id = moviesRs.getString("id");
+                    String movie_title = moviesRs.getString("title");
+
+                    JsonObject jsonObject = new JsonObject();
+                    jsonObject.addProperty("value", movie_title);
+
+                    JsonObject additionalDataJsonObject = new JsonObject();
+                    additionalDataJsonObject.addProperty("movie_id", movie_id);
+
+                    jsonObject.add("data", additionalDataJsonObject);
+
+                    jsonArray.add(jsonObject);
+                }
+
+                out.write(jsonArray.toString());
+                response.setStatus(200);
+                return;
+            }
 
             // Iterate through each row of rs (each movie)
             while (moviesRs.next()) {

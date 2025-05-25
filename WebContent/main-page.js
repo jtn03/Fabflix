@@ -19,29 +19,12 @@ jQuery("#searchForm").submit(function (event) {
     event.preventDefault(); // Prevent form submission (page reload)
 
     // Get search parameters from form inputs
-    let title = jQuery("#searchTitle").val().trim();
-    let year = jQuery("#searchYear").val().trim();
-    let director = jQuery("#searchDirector").val().trim();
-    let star = jQuery("#searchStar").val().trim();
-
-    console.log("This is the title: ", title);
-    console.log("This is the year: ", year)
-
+    let fulltext = jQuery("#autocomplete").val().trim();
 
     let urlParams = new URLSearchParams();
-    if (title) {
-        urlParams.append("title", title);
+    if (fulltext) {
+        urlParams.append("fulltext", fulltext);
     }
-    if (year) {
-        urlParams.append("year", year);
-    }
-    if (director) {
-        urlParams.append("director", director);
-    }
-    if (star) {
-        urlParams.append("star", star);
-    }
-
 
     // Redirect to the Movie List Page with search parameters
     window.location.href = "movie-list.html?" + urlParams.toString();
@@ -54,7 +37,6 @@ jQuery("#searchForm").submit(function (event) {
  */
 
 function handleResult(resultData) {
-    console.log("handleResult: populating genres from resultData and titles");
 
     // Populate the genre container
     // Find the empty container body by id "genre_list"
@@ -102,6 +84,64 @@ function handleResult(resultData) {
             .text("*"));
 }
 
+function handleLookup(query, doneCallback) {
+    console.log("autocomplete initiated")
+
+    if (sessionStorage.getItem(query)) {
+        console.log("suggestion from frontend cache")
+        let cachedData = JSON.parse(sessionStorage.getItem(query));
+        handleLookupAjaxSuccess(cachedData, query, doneCallback);
+        return;
+    }
+
+    // sending the HTTP GET request to the Java Servlet endpoint hero-suggestion
+    // with the query data
+    console.log("suggestion from backend server")
+    let urlParams = new URLSearchParams();
+    urlParams.append("query", query);
+
+    jQuery.ajax({
+        "method": "GET",
+        url: "api/movielist" + "?" + urlParams.toString(),
+        "success": function(data) {
+            handleLookupAjaxSuccess(data, query, doneCallback)
+        },
+        error: function(errorData) {
+            console.log("lookup ajax error")
+            console.log(errorData)
+        }
+    })
+
+}
+
+function handleLookupAjaxSuccess(data, query, doneCallback) {
+    const jsonData = data
+    console.log(jsonData)
+    // TODO: if you want to cache the result into a global variable you can do it here
+    if (!sessionStorage.getItem(query)) {
+        sessionStorage.setItem(query, JSON.stringify(jsonData));
+    }
+
+    // call the callback function provided by the autocomplete library
+    // add "{suggestions: jsonData}" to satisfy the library response format according to
+    //   the "Response Format" section in documentation
+    doneCallback( { suggestions: jsonData } );
+}
+
+function handleSelectSuggestion(suggestion) {
+    window.location.href = "single-movie.html?id=" + suggestion["data"]["movie_id"];
+}
+
+function handleNormalSearch(query) {
+    let urlParams = new URLSearchParams();
+    if (fulltext) {
+        urlParams.append("fulltext", query);
+    }
+    // Redirect to the Movie List Page with search parameters
+    window.location.href = "movie-list.html?" + urlParams.toString();
+    // Make the API request with search parameters
+}
+
 // Make the initial request to load the genres
 
 jQuery.ajax({
@@ -110,3 +150,25 @@ jQuery.ajax({
     url: "api/main-page",  // Request URL for main page
     success: (resultData) => handleResult(resultData),  // Callback function to handle data
 });
+
+$('#autocomplete').autocomplete({
+    lookup: function (query, doneCallback) {
+        handleLookup(query, doneCallback)
+    },
+    onSelect: function(suggestion) {
+        handleSelectSuggestion(suggestion)
+    },
+    // set delay time
+    deferRequestBy: 300,
+    minChars: 3
+    // there are some other parameters that you might want to use to satisfy all the requirements
+    // TODO: add other parameters, such as minimum characters
+})
+
+$('#autocomplete').keypress(function(event) {
+    // keyCode 13 is the enter key
+    if (event.keyCode == 13) {
+        // pass the value of the input box to the handler function
+        handleNormalSearch($('#autocomplete').val())
+    }
+})

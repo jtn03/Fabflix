@@ -8,8 +8,6 @@
   <!-- Bootstrap CSS -->
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
         integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-
-
   <title>Main Page</title>
 </head>
 <body>
@@ -29,28 +27,14 @@
       <!-- ✅ Add the row wrapper here -->
       <form id="searchForm">
         <div class="row g-3">
-          <div class="col-md-6">
-            <label for="searchTitle" class="form-label">Title</label>
-            <input type="text" class="form-control" id="searchTitle">
+          <div class="col-md-8">
+            <input type="text" class="autocomplete-searchbox form-control" id="autocomplete">
           </div>
-          <div class="col-md-6">
-            <label for="searchYear" class="form-label">Year</label>
-            <input type="number" class="form-control" id="searchYear">
-          </div>
-          <div class="col-md-6">
-            <label for="searchDirector" class="form-label">Director</label>
-            <input type="text" class="form-control" id="searchDirector">
-          </div>
-          <div class="col-md-6">
-            <label for="searchStar" class="form-label">Star</label>
-            <input type="text" class="form-control" id="searchStar">
-          </div>
+          <button type="submit" class="btn btn-light" style="background-color: #FFD1DC;">Search</button>
         </div>
 
         <!-- ✅ Submit button outside row -->
-        <div class="mt-3">
-          <button type="submit" class="btn btn-light" style="background-color: #FFD1DC;">Search</button>
-        </div>
+
       </form>
     </div>
   </div>
@@ -73,8 +57,9 @@
 
 </div>
 
-
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.devbridge-autocomplete/1.4.11/jquery.autocomplete.min.js"></script>
+<link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
 
