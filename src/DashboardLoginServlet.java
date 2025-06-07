@@ -63,19 +63,18 @@ public class DashboardLoginServlet extends HttpServlet {
         try (Connection conn = dataSource.getConnection()) {
 
             // Check if username and password in database
-            String loginQuery = "SELECT * FROM customers WHERE email = ? AND password = ?";
+            String loginQuery = "SELECT * FROM employees WHERE email = ? AND password = ?";
             PreparedStatement loginStatement = conn.prepareStatement(loginQuery);
             loginStatement.setString(1, username);
             loginStatement.setString(2, password);
 
             ResultSet loginRs = loginStatement.executeQuery();
 
-            boolean success = false;
             if (loginRs.next()) {
                 // Login success:
 
                 // set this user into the session
-                request.getSession().setAttribute("user", new User(username, "customer"));
+                request.getSession().setAttribute("user", new User(username, "employee"));
                 responseJsonObject.addProperty("status", "success");
                 responseJsonObject.addProperty("message", "success");
 
@@ -85,7 +84,7 @@ public class DashboardLoginServlet extends HttpServlet {
                 request.getServletContext().log("Login failed");
 
                 // Check if username exists for error messages
-                String checkQuery = "SELECT * FROM customers WHERE email = ?";
+                String checkQuery = "SELECT * FROM employees WHERE email = ?";
                 PreparedStatement checkStatement = conn.prepareStatement(checkQuery);
                 checkStatement.setString(1, username);
 
