@@ -15,8 +15,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
-import org.jasypt.util.password.StrongPasswordEncryptor;
-
 @WebServlet(name = "LoginServlet", urlPatterns = "/api/login")
 public class LoginServlet extends HttpServlet {
 
@@ -65,9 +63,10 @@ public class LoginServlet extends HttpServlet {
         try (Connection conn = dataSource.getConnection()) {
 
             // Check if username and password in database
-            String loginQuery = "SELECT * FROM customers WHERE email = ?";
+            String loginQuery = "SELECT * FROM customers WHERE email = ? AND password = ?";
             PreparedStatement loginStatement = conn.prepareStatement(loginQuery);
             loginStatement.setString(1, username);
+            loginStatement.setString(2, password);
 
             ResultSet loginRs = loginStatement.executeQuery();
 
@@ -76,25 +75,30 @@ public class LoginServlet extends HttpServlet {
                 // Login success:
 
                 // set this user into the session
-                String encryptedPassword = loginRs.getString("password");
-                success = new StrongPasswordEncryptor().checkPassword(password, encryptedPassword);
-
-                if (success) {
-                    request.getSession().setAttribute("user", new User(username, "customer"));
-                    responseJsonObject.addProperty("status", "success");
-                    responseJsonObject.addProperty("message", "success");
-                } else {
-                    responseJsonObject.addProperty("status", "fail");
-                    request.getServletContext().log("Login failed");
-                    responseJsonObject.addProperty("message", "Incorrect password");
-                }
+                request.getSession().setAttribute("user", new User(username, "customer"));
+                responseJsonObject.addProperty("status", "success");
+                responseJsonObject.addProperty("message", "success");
 
             } else {
-                // Login fail
                 responseJsonObject.addProperty("status", "fail");
                 // Log to localhost log
                 request.getServletContext().log("Login failed");
-                responseJsonObject.addProperty("message", "User " + username + " doesn't exist");
+
+                // Check if username exists for error messages
+                String checkQuery = "SELECT * FROM customers WHERE email = ?";
+                PreparedStatement checkStatement = conn.prepareStatement(checkQuery);
+                checkStatement.setString(1, username);
+
+                ResultSet checkRs = checkStatement.executeQuery();
+
+                if (checkRs.next()) { // User exists but wrong password
+                    responseJsonObject.addProperty("message", "Incorrect password");
+                } else {
+                    responseJsonObject.addProperty("message", "User " + username + " doesn't exist");
+                }
+
+                checkStatement.close();
+                checkRs.close();
             }
             loginStatement.close();
             loginRs.close();
