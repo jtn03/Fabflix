@@ -2,7 +2,7 @@
 
 ## General
 - **Names:** Jaylene Nguyen & Anna He
-- **Project 5 Video Demo Link:**
+- **Project 5 Video Demo Link:** https://www.youtube.com/watch?v=7hV3Gj8_yfo
 - **Instruction of deployment:**
     1. Set up master (instance 2) and slave (instance 3) instances along with main instance (instance 1.
     2. Start with the master instance.
@@ -16,7 +16,7 @@
     6. Access the website via the tomcat manager: http://INSTANCE1_IP/manager/html
 - **Collaborations and Work Distribution:**
     - Jaylene Nguyen: JDBC connection pooling, MySQL master/slave replication, cluster/load balancer
-    - Anna He: Full-text search, autocomplete, fuzzy search, demo video
+    - Anna He: Full-text search, Autocomplete UI/Search/Cache, Demo video
 
 ## Connection Pooling
 - *Include the filename/path of all code/configuration files in GitHub of using JDBC Connection Pooling.*
