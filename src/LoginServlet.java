@@ -38,7 +38,7 @@ public class LoginServlet extends HttpServlet {
         PrintWriter out = response.getWriter();
         JsonObject responseJsonObject = new JsonObject();
 
-        // Get reCAPTCHA response
+        /*// Get reCAPTCHA response
         String gRecaptchaResponse = request.getParameter("g-recaptcha-response");
         System.out.println("gRecaptchaResponse=" + gRecaptchaResponse);
 
@@ -53,7 +53,7 @@ public class LoginServlet extends HttpServlet {
             out.write(responseJsonObject.toString());
             out.close();
             return;
-        }
+        }*/
 
         // Login
         String username = request.getParameter("username");
@@ -70,7 +70,6 @@ public class LoginServlet extends HttpServlet {
 
             ResultSet loginRs = loginStatement.executeQuery();
 
-            boolean success = false;
             if (loginRs.next()) {
                 // Login success:
 
