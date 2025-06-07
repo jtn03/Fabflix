@@ -38,7 +38,7 @@ public class DashboardLoginServlet extends HttpServlet {
         PrintWriter out = response.getWriter();
         JsonObject responseJsonObject = new JsonObject();
 
-        // Get reCAPTCHA response
+        /*// Get reCAPTCHA response
         String gRecaptchaResponse = request.getParameter("g-recaptcha-response");
         System.out.println("gRecaptchaResponse=" + gRecaptchaResponse);
 
@@ -53,7 +53,7 @@ public class DashboardLoginServlet extends HttpServlet {
             out.write(responseJsonObject.toString());
             out.close();
             return;
-        }
+        }*/
 
         // Login
         String username = request.getParameter("username");
@@ -63,9 +63,10 @@ public class DashboardLoginServlet extends HttpServlet {
         try (Connection conn = dataSource.getConnection()) {
 
             // Check if username and password in database
-            String loginQuery = "SELECT * FROM employees WHERE email = ?";
+            String loginQuery = "SELECT * FROM customers WHERE email = ? AND password = ?";
             PreparedStatement loginStatement = conn.prepareStatement(loginQuery);
             loginStatement.setString(1, username);
+            loginStatement.setString(2, password);
 
             ResultSet loginRs = loginStatement.executeQuery();
 
@@ -74,25 +75,30 @@ public class DashboardLoginServlet extends HttpServlet {
                 // Login success:
 
                 // set this user into the session
-                String encryptedPassword = loginRs.getString("password");
-                success = new StrongPasswordEncryptor().checkPassword(password, encryptedPassword);
-
-                if (success) {
-                    request.getSession().setAttribute("user", new User(username, "employee"));
-                    responseJsonObject.addProperty("status", "success");
-                    responseJsonObject.addProperty("message", "success");
-                } else {
-                    responseJsonObject.addProperty("status", "fail");
-                    request.getServletContext().log("Login failed");
-                    responseJsonObject.addProperty("message", "Incorrect password");
-                }
+                request.getSession().setAttribute("user", new User(username, "customer"));
+                responseJsonObject.addProperty("status", "success");
+                responseJsonObject.addProperty("message", "success");
 
             } else {
-                // Login fail
                 responseJsonObject.addProperty("status", "fail");
                 // Log to localhost log
                 request.getServletContext().log("Login failed");
-                responseJsonObject.addProperty("message", "User " + username + " doesn't exist");
+
+                // Check if username exists for error messages
+                String checkQuery = "SELECT * FROM customers WHERE email = ?";
+                PreparedStatement checkStatement = conn.prepareStatement(checkQuery);
+                checkStatement.setString(1, username);
+
+                ResultSet checkRs = checkStatement.executeQuery();
+
+                if (checkRs.next()) { // User exists but wrong password
+                    responseJsonObject.addProperty("message", "Incorrect password");
+                } else {
+                    responseJsonObject.addProperty("message", "User " + username + " doesn't exist");
+                }
+
+                checkStatement.close();
+                checkRs.close();
             }
             loginStatement.close();
             loginRs.close();
@@ -111,3 +117,50 @@ public class DashboardLoginServlet extends HttpServlet {
         }
     }
 }
+
+
+// Login w/ recaptcha
+/*
+// Login
+String username = request.getParameter("username");
+String password = request.getParameter("password");
+
+// Get a connection from dataSource and let resource manager close the connection after usage.
+        try (Connection conn = dataSource.getConnection()) {
+
+// Check if username and password in database
+String loginQuery = "SELECT * FROM employees WHERE email = ?";
+PreparedStatement loginStatement = conn.prepareStatement(loginQuery);
+            loginStatement.setString(1, username);
+
+ResultSet loginRs = loginStatement.executeQuery();
+
+boolean success = false;
+            if (loginRs.next()) {
+// Login success:
+
+// set this user into the session
+String encryptedPassword = loginRs.getString("password");
+success = new StrongPasswordEncryptor().checkPassword(password, encryptedPassword);
+
+                if (success) {
+        request.getSession().setAttribute("user", new User(username, "employee"));
+        responseJsonObject.addProperty("status", "success");
+                    responseJsonObject.addProperty("message", "success");
+                } else {
+                        responseJsonObject.addProperty("status", "fail");
+                    request.getServletContext().log("Login failed");
+                    responseJsonObject.addProperty("message", "Incorrect password");
+                }
+
+                        } else {
+                        // Login fail
+                        responseJsonObject.addProperty("status", "fail");
+// Log to localhost log
+                request.getServletContext().log("Login failed");
+                responseJsonObject.addProperty("message", "User " + username + " doesn't exist");
+            }
+                    loginStatement.close();
+            loginRs.close();
+
+            out.write(responseJsonObject.toString());*/
