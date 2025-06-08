@@ -26,7 +26,7 @@ public class PaymentPageServlet extends HttpServlet {
 
     public void init(ServletConfig config) {
         try {
-            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/moviedb");
+            dataSource = (DataSource) new InitialContext().lookup("java:comp/env/jdbc/writeDB");
         } catch (NamingException e) {
             e.printStackTrace();
         }
