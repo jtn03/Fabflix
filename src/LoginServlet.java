@@ -106,7 +106,15 @@ public class LoginServlet extends HttpServlet {
 
         } catch (Exception e) {
             // Write error message JSON object to output
-            responseJsonObject.addProperty("errorMessage", e.getMessage());
+            if (dataSource == null) {
+                responseJsonObject.addProperty("errorMessage", "DataSource is null. Check context.xml and JNDI name.");
+                response.setStatus(500);
+                out.write(responseJsonObject.toString());
+                return;
+            }
+            else {
+                responseJsonObject.addProperty("errorMessage", e.getMessage());
+            }
             out.write(responseJsonObject.toString());
 
             // Set response status to 500 (Internal Server Error)
