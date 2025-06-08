@@ -1,4 +1,3 @@
-import io.jsonwebtoken.Claims;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,19 +31,20 @@ public class LoginFilter implements Filter {
         }
 
         // Redirect to login page if the "user" attribute doesn't exist in session
-        //User user = (User) httpRequest.getSession().getAttribute("user");
-        String token = JwtUtil.getCookieValue(httpRequest, "jwtToken");
-        Claims claims = JwtUtil.validateToken(token);
+        User user = (User) httpRequest.getSession().getAttribute("user");
 
-        if (claims != null) {
-            httpRequest.setAttribute("claims", claims);
-            chain.doFilter(request, response);
-        } else {
+        if (user == null) {
             if (httpRequest.getRequestURI().contains("_dashboard")) {
                 httpResponse.sendRedirect("_dashboard/login.html");
             } else {
                 httpResponse.sendRedirect("login.html");
             }
+        } else if (requestURI.contains("_dashboard") && !"employee".equals(user.getRole())) {
+            // Customer trying to access dashboard -> redirect to dashboard login
+            httpResponse.sendRedirect("login.html");
+
+        } else {
+            chain.doFilter(request, response);
         }
     }
 
