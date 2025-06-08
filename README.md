@@ -8,8 +8,8 @@
     2. Start with the master instance.
     2. (Master only) sure moviedb is populated beforehand.
     2. Clone repository.
-    3. (Master only) In the repository file, encrypt passwords with `mvn exec:java -Dexec.cleanupDaemonThreads=false -Dexec.mainClass="UpdateSecurePassword"`
-       and `mvn exec:java -Dexec.cleanupDaemonThreads=false -Dexec.mainClass="EmployeeUpdateSecurePassword"`.
+    3. (Master only) In the repository file, encrypt passwords with `mvn exec:java -Dexec.cleanupDaemonThreads=false -Dexec.mainClass="movies.UpdateSecurePassword"`
+       and `mvn exec:java -Dexec.cleanupDaemonThreads=false -Dexec.mainClass="movies.EmployeeUpdateSecurePassword"`.
     4. Run `mvn package`.
     5. Copy newly built war file with `cp ./target/*.war /var/lib/tomcat/webapps`.
     6. Repeat steps 2,4, and 5 for the slave instance.
@@ -21,9 +21,9 @@
 ## Connection Pooling
 - *Include the filename/path of all code/configuration files in GitHub of using JDBC Connection Pooling.*
     - Connection pooling: `WebContent/META-INF/context.xml`
-    - PreparedStatement files: `src/DashboardLoginServlet.java, src/LoginServlet.java, src/MovieListServlet.java, src/PaymentPageServlet.java, 
-  src/SAXParserActors.java, src/SAXParserCasts.java, src/SAXParserMains.java, src/ShoppingCartServlet.java, 
-  src/SingleMovieServlet.java, src/SingleStarServlet.java`
+    - PreparedStatement files: `src/login.LoginServlet.DashboardLoginServlet.java, src/login.LoginServlet.java, src/movies.MovieListServlet.java, src/movies.PaymentPageServlet.java, 
+  src/movies.SAXParserActors.java, src/movies.SAXParserCasts.java, src/movies.SAXParserMains.java, src/movies.ShoppingCartServlet.java, 
+  src/movies.SingleMovieServlet.java, src/movies.SingleStarServlet.java`
 - *Explain how Connection Pooling is utilized in the Fabflix code.*
     - Configured Tomcat JDBC connection pooling in the `WebContent/META-INF/context.xml` file with the following settings:
       - maxTotal="100" 
@@ -43,7 +43,7 @@
 ## Master/Slave
 - *Include the filename/path of all code/configuration files in GitHub of routing queries to Master/Slave SQL.*
   - Config file on the original instance (instance 1): `/etc/apache2/sites-enabled/000-default.conf`
-  - Querying files: same files as above in **Connection Pooling** section, `src/AddMovieServlet.java, src/AddStarServlet.java, src/MainPageServlet.jaya, src/MetadataServlet.java`
+  - Querying files: same files as above in **Connection Pooling** section, `src/movies.AddMovieServlet.java, src/movies.AddStarServlet.java, src/movies.MainPageServlet.jaya, src/movies.MetadataServlet.java`
 - *How read/write requests were routed to Master/Slave SQL?*
   - Read requests can be routed to either master or slave instance, since any information in the database from the master database is in the slave instance.
   - Write requests will only be routed to the master instance, since changes will propagate to the MySQL database in the slave instance. If any write requests
@@ -54,12 +54,12 @@
 # Past Progress
 ## Contributions
 **Project 1:**
-- Jaylene Nguyen: Movie List page (servlet, html, .js), Single Movie page (servlet, .js), Demo video
-- Anna He: Single Star page ((servlet, html, .js), Single Movie page (servlet, html, .js), Database creation
+- Jaylene Nguyen: movies.Movie List page (servlet, html, .js), Single movies.Movie page (servlet, .js), Demo video
+- Anna He: Single Star page ((servlet, html, .js), Single movies.Movie page (servlet, html, .js), Database creation
 
 **Project 2:**
-- Jaylene Nguyen: Login Page (servlet, html, .js), Main Page browsing (servlet, html, .js), Movie List sorting (servlet, html, .js), Movie List pagination (servlet, html, .js), Single Star extension (servlet, html, .js), Single Movie extension (servlet, html, .js)
-- Anna He: Main Page searching (servlet, html, .js), Movie List searching (servlet, html, .js), Movie List caching (servlet, html.js), Shopping Cart Page (servlet, html, .js), Payment Page (servlet, html, .js), Demo video
+- Jaylene Nguyen: Login Page (servlet, html, .js), Main Page browsing (servlet, html, .js), movies.Movie List sorting (servlet, html, .js), movies.Movie List pagination (servlet, html, .js), Single Star extension (servlet, html, .js), Single movies.Movie extension (servlet, html, .js)
+- Anna He: Main Page searching (servlet, html, .js), movies.Movie List searching (servlet, html, .js), movies.Movie List caching (servlet, html.js), Shopping Cart Page (servlet, html, .js), Payment Page (servlet, html, .js), Demo video
 
 **Project 3:**
 - Jaylene Nguyen: adding reCAPTCHA, adding HTTPS, Employee Dashboard, Demo video
@@ -67,19 +67,19 @@
 
 
 ## Substring Matching Design
-We utilized "LIKE" in MovieListServlet.java for movie title, director, and star. The substring can be anywhere in the string (beginning, middle, end). For example: "AND m.title LIKE %term%".
+We utilized "LIKE" in movies.MovieListServlet.java for movie title, director, and star. The substring can be anywhere in the string (beginning, middle, end). For example: "AND m.title LIKE %term%".
 
 ## PreparedStatement File Usages
-* src/DashboardLoginServlet.java
-* src/LoginServlet.java
-* src/MovieListServlet.java
-* src/PaymentPageServlet.java
-* src/SAXParserActors.java
-* src/SAXParserCasts.java
-* src/SAXParserMains.java
-* src/ShoppingCartServlet.java
-* src/SingleMovieServlet.java
-* src/SingleStarServlet.java
+* src/login.LoginServlet.DashboardLoginServlet.java
+* src/login.LoginServlet.java
+* src/movies.MovieListServlet.java
+* src/movies.PaymentPageServlet.java
+* src/movies.SAXParserActors.java
+* src/movies.SAXParserCasts.java
+* src/movies.SAXParserMains.java
+* src/movies.ShoppingCartServlet.java
+* src/movies.SingleMovieServlet.java
+* src/movies.SingleStarServlet.java
 ## XML Parsing Inconsistency Data Report
 - Inserted 5983 stars
 - 880 duplicate stars

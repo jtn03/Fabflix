@@ -1,3 +1,5 @@
+package movies;
+
 import com.google.gson.JsonObject;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -16,7 +18,7 @@ import java.sql.ResultSet;
 import java.sql.Types;
 
 
-@WebServlet(name = "AddMovieServlet", urlPatterns = "/api/_dashboard/movie")
+@WebServlet(name = "movies.AddMovieServlet", urlPatterns = "/api/_dashboard/movie")
 public class AddMovieServlet extends HttpServlet {
 
     // Create a dataSource which registered in web.
@@ -104,7 +106,7 @@ public class AddMovieServlet extends HttpServlet {
                 responseJsonObject.addProperty("new_starId", newStarId);
                 responseJsonObject.addProperty("new_genreId", newGenreId);
                 responseJsonObject.addProperty("status", "success");
-                responseJsonObject.addProperty("message", "Movie inserted successfully");
+                responseJsonObject.addProperty("message", "movies.Movie inserted successfully");
 
                 newMovieRs.close();
             }

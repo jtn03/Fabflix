@@ -1,3 +1,5 @@
+package movies;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -16,14 +18,12 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 
-// Declaring a WebServlet called MovieListServlet, which maps to url "/api/movielist"
-@WebServlet(name = "MovieListServlet", urlPatterns = "/api/movielist")
+// Declaring a WebServlet called movies.MovieListServlet, which maps to url "/api/movielist"
+@WebServlet(name = "movies.MovieListServlet", urlPatterns = "/api/movielist")
 public class MovieListServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 

@@ -1,3 +1,5 @@
+package movies;
+
 public class Movie {
     private final String id;
     private final String title;

@@ -1,3 +1,5 @@
+package movies;
+
 import com.google.gson.JsonObject;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -15,10 +17,9 @@ import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.time.LocalDate;
 
-@WebServlet(name = "PaymentPageServlet", urlPatterns = "/api/payment-page")
+@WebServlet(name = "movies.PaymentPageServlet", urlPatterns = "/api/payment-page")
 public class PaymentPageServlet extends HttpServlet {
 
     // Create a dataSource which registered in web.
