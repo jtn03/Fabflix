@@ -69,14 +69,17 @@
                 <version>3.2.0</version>
                 <executions>
                     <execution>
-                        <phase>generate-sources</phase>
+                        <id>add-common-resources</id>
+                        <phase>generate-resources</phase>
                         <goals>
-                            <goal>add-source</goal>
+                            <goal>add-resource</goal>
                         </goals>
                         <configuration>
-                            <sources>
-                                <source>src/common</source>
-                            </sources>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/common</directory>
+                                </resource>
+                            </resources>
                         </configuration>
                     </execution>
                 </executions>
@@ -89,7 +92,7 @@
             <id>login</id>
             <properties>
                 <endpointDir>src/login</endpointDir>
-                <excludes>**/confirmation-page.html, **/main-page.html, **/main-page.js, **/movie-list.html, **/movie-list.js, **/payment-page.html, **/payment-page.js, **/shopping-cart.html, **/shopping-cart.js, **/single-movie.html, **/single-movie.js, **/single-star.html, **/single-star.js</excludes>
+                <excludes>**/single-star.js</excludes>
             </properties>
         </profile>
         <profile>
@@ -97,13 +100,6 @@
             <properties>
                 <endpointDir>src/movies</endpointDir>
                 <excludes>**/login.html, **/login.js</excludes>
-            </properties>
-        </profile>
-        <profile>
-            <id>default</id>
-            <properties>
-                <endpointDir>src</endpointDir>
-                <excludes/>
             </properties>
         </profile>
     </profiles>
