@@ -1,3 +1,5 @@
+package login;
+
 import com.google.gson.JsonObject;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -5,6 +7,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import common.JwtUtil;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -14,6 +17,11 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.text.DateFormat;
+import java.util.Date;
+import java.text.SimpleDateFormat;
+import java.util.HashMap;
+import java.util.Map;
 
 @WebServlet(name = "LoginServlet", urlPatterns = "/api/login")
 public class LoginServlet extends HttpServlet {
@@ -73,8 +81,14 @@ public class LoginServlet extends HttpServlet {
             if (loginRs.next()) {
                 // Login success:
 
-                // set this user into the session
-                request.getSession().setAttribute("user", new User(username, "customer"));
+                String subject = username;
+                Map<String, Object> claims = new HashMap<>();
+                DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+                claims.put("loginTime", dateFormat.format(new Date()));
+                String token = JwtUtil.generateToken(subject, claims);
+                JwtUtil.updateJwtCookie(request, response, token);
+
+
                 responseJsonObject.addProperty("status", "success");
                 responseJsonObject.addProperty("message", "success");
 

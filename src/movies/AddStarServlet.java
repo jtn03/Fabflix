@@ -1,3 +1,5 @@
+package movies;
+
 import com.google.gson.JsonObject;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -16,7 +18,7 @@ import java.sql.ResultSet;
 import java.sql.Types;
 
 
-@WebServlet(name = "AddStarServlet", urlPatterns = "/api/_dashboard/star")
+@WebServlet(name = "movies.AddStarServlet", urlPatterns = "/api/_dashboard/star")
 public class AddStarServlet extends HttpServlet {
 
     // Create a dataSource which registered in web.

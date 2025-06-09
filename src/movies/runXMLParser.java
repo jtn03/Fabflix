@@ -1,3 +1,5 @@
+package movies;
+
 public class runXMLParser {
     public static void main(String[] args) {
         SAXParserActors spa = new SAXParserActors();

@@ -1,3 +1,5 @@
+package movies;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import jakarta.servlet.ServletConfig;
@@ -12,13 +14,15 @@ import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
-import java.sql.DatabaseMetaData;
+import java.sql.Statement;
 import java.sql.ResultSet;
 
-@WebServlet(name = "MetadataServlet", urlPatterns = "/api/_dashboard/metadata")
-public class MetadataServlet extends HttpServlet {
+// Declaring a WebServlet called movies.MainPageServlet, which maps to url "/api/main-page"
+@WebServlet(name = "movies.MainPageServlet", urlPatterns = "/api/main-page")
+public class MainPageServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
 
-    // Create a dataSource which registered in web.
+    // Create a dataSource which registered in web.xml
     private DataSource dataSource;
 
     public void init(ServletConfig config) {
@@ -30,52 +34,51 @@ public class MetadataServlet extends HttpServlet {
     }
 
     /**
-     * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
+     * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse
+     * response)
      */
+    // Gets all the possible genres from the db
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
 
         response.setContentType("application/json"); // Response mime type
+
         // Output stream to STDOUT
         PrintWriter out = response.getWriter();
 
         // Get a connection from dataSource and let resource manager close the connection after usage.
         try (Connection conn = dataSource.getConnection()) {
+            // Get a connection from dataSource
 
-            DatabaseMetaData metaData = conn.getMetaData();
-            String currentDatabase = conn.getCatalog();
+            // Declare our statement
+            Statement statement = conn.createStatement();
 
-            // Get all tables in the database
-            ResultSet tablesRs = metaData.getTables(currentDatabase, null, "%", new String[]{"TABLE"});
+            // Construct a query to get all genres
+            String query = "SELECT * " +
+                    "FROM genres " +
+                    "ORDER BY name";
 
-            JsonArray tablesArray = new JsonArray();
+            // Perform the query
+            ResultSet rs = statement.executeQuery(query);
 
-            while (tablesRs.next()) {
+            JsonArray jsonArray = new JsonArray();
 
-                String tableName = tablesRs.getString("TABLE_NAME");
-                JsonObject tableObject = new JsonObject();
-                tableObject.addProperty("name", tableName);
+            // Iterate through each row of rs
+            while (rs.next()) {
+                String genreId = rs.getString("id");
+                String genreName = rs.getString("name");
 
-                ResultSet columnsRs = metaData.getColumns(null, null, tableName, null);
-                JsonArray columnsArray = new JsonArray();
+                // Create a JsonObject based on the data we retrieve from rs
+                JsonObject jsonObject = new JsonObject();
+                jsonObject.addProperty("genre_id", genreId);
+                jsonObject.addProperty("genre_name", genreName);
 
-                while (columnsRs.next()) {
-                    String columnAttribute = columnsRs.getString("COLUMN_NAME");
-                    String columnType = columnsRs.getString("TYPE_NAME");
-
-                    JsonObject columnObject = new JsonObject();
-                    columnObject.addProperty("attribute", columnAttribute);
-                    columnObject.addProperty("type", columnType);
-
-                    columnsArray.add(columnObject);
-                }
-                tableObject.add("columns", columnsArray);
-                tablesArray.add(tableObject);
-                columnsRs.close();
+                jsonArray.add(jsonObject);
             }
-            tablesRs.close();
+            rs.close();
+            statement.close();
 
             // Write JSON string to output
-            out.write(tablesArray.toString());
+            out.write(jsonArray.toString());
             // Set response status to 200 (OK)
             response.setStatus(200);
 
@@ -92,6 +95,8 @@ public class MetadataServlet extends HttpServlet {
         } finally {
             out.close();
         }
+
+        // Always remember to close db connection after usage. Here it's done by try-with-resources
 
     }
 
