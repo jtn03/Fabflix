@@ -14,7 +14,7 @@ spec:
   rules:
     - http:
         paths:
-          - path: /2025-spring-cs-122b-gas/api/login
+          - path: /api/login
             pathType: Prefix                  # Requests beginning with '/api/login' go here
             backend:
               service:
