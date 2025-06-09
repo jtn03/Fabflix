@@ -4,10 +4,10 @@
 - **Names:** Jaylene Nguyen & Anna He
 - **Project 5 Video Demo Link:** https://youtu.be/O_Zw48jwjdc
 - **Note:** Misnamed DockerHub images as "murphy" images, but they correspond to our version of Fabflix in the demo
-      - jtn03/cs122b-p5-murphy -> jtn03/cs122b-p5-fablix
-      - jtn03/cs122b-p5-murphy-login -> jtn03/cs122b-p5-fabflix-login
-      - jtn03/cs122b-p5-murphy-movies -> jtn03/cs122b-p5-fabflix-movies
--**Contributions**
+  - jtn03/cs122b-p5-murphy -> jtn03/cs122b-p5-fablix
+  - jtn03/cs122b-p5-murphy-login -> jtn03/cs122b-p5-fabflix-login
+  - jtn03/cs122b-p5-murphy-movies -> jtn03/cs122b-p5-fabflix-movies
+- **Contributions**
   - Jaylene Nguyen: Dockerfile(Task 1), set up K8S cluster(Task 2), Demo video
   - Anna He: Deploy onto K8s cluster(Task 3), Revise into multi-service architecture(Task 4)
     
