@@ -69,17 +69,14 @@
                 <version>3.2.0</version>
                 <executions>
                     <execution>
-                        <id>add-common-resources</id>
-                        <phase>generate-resources</phase>
+                        <phase>generate-sources</phase>
                         <goals>
-                            <goal>add-resource</goal>
+                            <goal>add-source</goal>
                         </goals>
                         <configuration>
-                            <resources>
-                                <resource>
-                                    <directory>${project.basedir}/common</directory>
-                                </resource>
-                            </resources>
+                            <sources>
+                                <source> src/common</source>
+                            </sources>
                         </configuration>
                     </execution>
                 </executions>
@@ -100,6 +97,13 @@
             <properties>
                 <endpointDir>src/movies</endpointDir>
                 <excludes>**/login.html, **/login.js</excludes>
+            </properties>
+        </profile>
+        <profile>
+            <id>default</id>
+            <properties>
+                <endpointDir>src</endpointDir>
+                <excludes/>
             </properties>
         </profile>
     </profiles>
