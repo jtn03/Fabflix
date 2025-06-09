@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import common.JwtUtil;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -16,6 +17,11 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.text.DateFormat;
+import java.util.Date;
+import java.text.SimpleDateFormat;
+import java.util.HashMap;
+import java.util.Map;
 
 @WebServlet(name = "LoginServlet", urlPatterns = "/api/login")
 public class LoginServlet extends HttpServlet {
@@ -75,8 +81,14 @@ public class LoginServlet extends HttpServlet {
             if (loginRs.next()) {
                 // Login success:
 
-                // set this user into the session
-                request.getSession().setAttribute("user", new User(username, "customer"));
+                String subject = username;
+                Map<String, Object> claims = new HashMap<>();
+                DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+                claims.put("loginTime", dateFormat.format(new Date()));
+                String token = JwtUtil.generateToken(subject, claims);
+                JwtUtil.updateJwtCookie(request, response, token);
+
+
                 responseJsonObject.addProperty("status", "success");
                 responseJsonObject.addProperty("message", "success");
 
@@ -108,7 +120,15 @@ public class LoginServlet extends HttpServlet {
 
         } catch (Exception e) {
             // Write error message JSON object to output
-            responseJsonObject.addProperty("errorMessage", e.getMessage());
+            if (dataSource == null) {
+                responseJsonObject.addProperty("errorMessage", "DataSource is null. Check context.xml and JNDI name.");
+                response.setStatus(500);
+                out.write(responseJsonObject.toString());
+                return;
+            }
+            else {
+                responseJsonObject.addProperty("errorMessage", e.getMessage());
+            }
             out.write(responseJsonObject.toString());
 
             // Set response status to 500 (Internal Server Error)
