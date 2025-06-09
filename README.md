@@ -2,54 +2,15 @@
 
 ## General
 - **Names:** Jaylene Nguyen & Anna He
-- **Project 5 Video Demo Link:** https://www.youtube.com/watch?v=7hV3Gj8_yfo
-- **Instruction of deployment:**
-    1. Set up master (instance 2) and slave (instance 3) instances along with main instance (instance 1.
-    2. Start with the master instance.
-    2. (Master only) sure moviedb is populated beforehand.
-    2. Clone repository.
-    3. (Master only) In the repository file, encrypt passwords with `mvn exec:java -Dexec.cleanupDaemonThreads=false -Dexec.mainClass="movies.UpdateSecurePassword"`
-       and `mvn exec:java -Dexec.cleanupDaemonThreads=false -Dexec.mainClass="movies.EmployeeUpdateSecurePassword"`.
-    4. Run `mvn package`.
-    5. Copy newly built war file with `cp ./target/*.war /var/lib/tomcat/webapps`.
-    6. Repeat steps 2,4, and 5 for the slave instance.
-    6. Access the website via the tomcat manager: http://INSTANCE1_IP/manager/html
-- **Collaborations and Work Distribution:**
-    - Jaylene Nguyen: JDBC connection pooling, MySQL master/slave replication, cluster/load balancer
-    - Anna He: Full-text search, Autocomplete UI/Search/Cache, Demo video
-
-## Connection Pooling
-- *Include the filename/path of all code/configuration files in GitHub of using JDBC Connection Pooling.*
-    - Connection pooling: `WebContent/META-INF/context.xml`
-    - PreparedStatement files: `src/login.LoginServlet.DashboardLoginServlet.java, src/login.LoginServlet.java, src/movies.MovieListServlet.java, src/movies.PaymentPageServlet.java, 
-  src/movies.SAXParserActors.java, src/movies.SAXParserCasts.java, src/movies.SAXParserMains.java, src/movies.ShoppingCartServlet.java, 
-  src/movies.SingleMovieServlet.java, src/movies.SingleStarServlet.java`
-- *Explain how Connection Pooling is utilized in the Fabflix code.*
-    - Configured Tomcat JDBC connection pooling in the `WebContent/META-INF/context.xml` file with the following settings:
-      - maxTotal="100" 
-      - maxIdle="30" 
-      - maxWaitMillis="10000"
-    - Whenever DriverManager.getConnection() is called in a servlet, it will use one of the connections in the connection pool 
-  instead of creating a new connection every time.
-- *Explain how Connection Pooling works with two backend SQL.*
-  - Our connection pooling is used to manage database connections across two backend instances: one on the master instance and one on the slave instance.
-  - Read/write can be done with the MySQL database on the master instance, while only read can be done on the slave instance.
-  - Each of the Tomcat instances can access both backend instances.
-  - When a user accesses the website through instance 1's IP, Apache proxies reroute to either the master or slave
-  instance using a load balancer. Since users can be rerouted to either instance, sticky sessions are used to maintain cookies 
-  on the same server.
-
-
-## Master/Slave
-- *Include the filename/path of all code/configuration files in GitHub of routing queries to Master/Slave SQL.*
-  - Config file on the original instance (instance 1): `/etc/apache2/sites-enabled/000-default.conf`
-  - Querying files: same files as above in **Connection Pooling** section, `src/movies.AddMovieServlet.java, src/movies.AddStarServlet.java, src/movies.MainPageServlet.jaya, src/movies.MetadataServlet.java`
-- *How read/write requests were routed to Master/Slave SQL?*
-  - Read requests can be routed to either master or slave instance, since any information in the database from the master database is in the slave instance.
-  - Write requests will only be routed to the master instance, since changes will propagate to the MySQL database in the slave instance. If any write requests
-  were made to the slave instance, changes will NOT be propagated to its master, which is why write requests are restricted to
-  the master instance only.
-
+- **Project 5 Video Demo Link:** https://youtu.be/O_Zw48jwjdc
+- **Note:** Misnamed DockerHub images as "murphy" images, but they correspond to our version of Fabflix in the demo
+      - jtn03/cs122b-p5-murphy -> jtn03/cs122b-p5-fablix
+      - jtn03/cs122b-p5-murphy-login -> jtn03/cs122b-p5-fabflix-login
+      - jtn03/cs122b-p5-murphy-movies -> jtn03/cs122b-p5-fabflix-movies
+-**Contributions**
+  - Jaylene Nguyen: Dockerfile(Task 1), set up K8S cluster(Task 2), Demo video
+  - Anna He: Deploy onto K8s cluster(Task 3), Revise into multi-service architecture(Task 4)
+    
 ---
 # Past Progress
 ## Contributions
@@ -65,6 +26,9 @@
 - Jaylene Nguyen: adding reCAPTCHA, adding HTTPS, Employee Dashboard, Demo video
 - Anna He: using PreparedStatement, using Encrypted Password, XML parsing
 
+**Project 4**
+- Jaylene Nguyen: JDBC connection pooling, MySQL master/slave replication, cluster/load balancer
+- Anna He: Full-text search, Autocomplete UI/Search/Cache, Demo video
 
 ## Substring Matching Design
 We utilized "LIKE" in movies.MovieListServlet.java for movie title, director, and star. The substring can be anywhere in the string (beginning, middle, end). For example: "AND m.title LIKE %term%".
@@ -100,3 +64,35 @@ We utilized "LIKE" in movies.MovieListServlet.java for movie title, director, an
 
 - Strategy #2: Batch inserts -> 1:57
   We noticed that the actor XML file took longer than the main XML file, so we wanted to reduce the running time of that thread. With adding the strategy of batch inserts, we were able to make the actors XML file parse faster, cutting the overall running time to 1 minute and 57 seconds!
+
+## Connection Pooling
+- *Include the filename/path of all code/configuration files in GitHub of using JDBC Connection Pooling.*
+    - Connection pooling: `WebContent/META-INF/context.xml`
+    - PreparedStatement files: `src/login.LoginServlet.DashboardLoginServlet.java, src/login.LoginServlet.java, src/movies.MovieListServlet.java, src/movies.PaymentPageServlet.java, 
+  src/movies.SAXParserActors.java, src/movies.SAXParserCasts.java, src/movies.SAXParserMains.java, src/movies.ShoppingCartServlet.java, 
+  src/movies.SingleMovieServlet.java, src/movies.SingleStarServlet.java`
+- *Explain how Connection Pooling is utilized in the Fabflix code.*
+    - Configured Tomcat JDBC connection pooling in the `WebContent/META-INF/context.xml` file with the following settings:
+      - maxTotal="100" 
+      - maxIdle="30" 
+      - maxWaitMillis="10000"
+    - Whenever DriverManager.getConnection() is called in a servlet, it will use one of the connections in the connection pool 
+  instead of creating a new connection every time.
+- *Explain how Connection Pooling works with two backend SQL.*
+  - Our connection pooling is used to manage database connections across two backend instances: one on the master instance and one on the slave instance.
+  - Read/write can be done with the MySQL database on the master instance, while only read can be done on the slave instance.
+  - Each of the Tomcat instances can access both backend instances.
+  - When a user accesses the website through instance 1's IP, Apache proxies reroute to either the master or slave
+  instance using a load balancer. Since users can be rerouted to either instance, sticky sessions are used to maintain cookies 
+  on the same server.
+
+
+## Master/Slave
+- *Include the filename/path of all code/configuration files in GitHub of routing queries to Master/Slave SQL.*
+  - Config file on the original instance (instance 1): `/etc/apache2/sites-enabled/000-default.conf`
+  - Querying files: same files as above in **Connection Pooling** section, `src/movies.AddMovieServlet.java, src/movies.AddStarServlet.java, src/movies.MainPageServlet.jaya, src/movies.MetadataServlet.java`
+- *How read/write requests were routed to Master/Slave SQL?*
+  - Read requests can be routed to either master or slave instance, since any information in the database from the master database is in the slave instance.
+  - Write requests will only be routed to the master instance, since changes will propagate to the MySQL database in the slave instance. If any write requests
+  were made to the slave instance, changes will NOT be propagated to its master, which is why write requests are restricted to
+  the master instance only.
