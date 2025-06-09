@@ -89,7 +89,7 @@
             <id>login</id>
             <properties>
                 <endpointDir>src/login</endpointDir>
-                <excludes>**/confirmation-page.html, **/main-page.html, **/main-page.js, **/movie-list.html, **/movie-list.js, **/payment-page.html, **/payment-page.js, **/shopping-cart.html, **/shopping-cart.js, **/single-movie.html, **/single-movie.js, **/single-star.html, **/single-star.js</excludes>
+                <excludes>**/index.html, **/index.js</excludes>
             </properties>
         </profile>
         <profile>
